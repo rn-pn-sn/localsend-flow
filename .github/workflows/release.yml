@@ -64,11 +64,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # [FLOW] The draft tag is vX.Y.Z-fN. N is the highest flow-N of this upstream version.
+      # Asset names keep X.Y.Z from pubspec.
       - name: Get version from pubspec.yaml
         id: get_version
         run: |
           VERSION=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          ESCAPED=$(printf '%s' "$VERSION" | sed 's/\./\\./g')
+          FLOW=$(grep -E "^## ${ESCAPED} flow-[0-9]+" app/lib/flow/CHANGELOG.md | sed -E "s/^## ${ESCAPED} flow-([0-9]+).*/\1/" | sort -n | tail -1)
+          if [ -z "$FLOW" ]; then
+            echo "No flow-N section for ${VERSION} in app/lib/flow/CHANGELOG.md"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}-f${FLOW}" >> "$GITHUB_OUTPUT"
 
       - name: Draft release
         id: draft_release
@@ -76,8 +85,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag: v${{ steps.get_version.outputs.version }}
-          name: v${{ steps.get_version.outputs.version }}
+          tag: ${{ steps.get_version.outputs.tag }}
+          name: ${{ steps.get_version.outputs.tag }}
 
       # APK
       - name: Download apk file
