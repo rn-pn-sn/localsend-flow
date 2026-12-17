@@ -47,6 +47,11 @@ pub struct RegisterDtoV2 {
     /// Whether the download API (sections 5.2, 5.3) is active.
     #[serde(default)]
     pub download: bool,
+
+    /// [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    /// Omitted when unset so original LocalSend still accepts the body.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u32>,
 }
 
 /// Register response DTO for v2.2 protocol.
@@ -81,6 +86,11 @@ pub struct RegisterResponseDtoV2 {
     /// Whether the download API (sections 5.2, 5.3) is active.
     #[serde(default)]
     pub download: bool,
+
+    /// [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    /// Omitted when unset so original LocalSend still accepts the body.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u32>,
 }
 
 /// Prepare upload request DTO for v2.2 protocol.
@@ -221,6 +231,35 @@ mod tests {
         let dto: RegisterResponseDtoV2 = serde_json::from_str(json).unwrap();
         assert_eq!(dto.alias, "Test Device");
         assert!(!dto.download);
+        assert_eq!(dto.color, None);
+    }
+
+    #[test]
+    fn test_register_response_color_is_omitted_when_unset() {
+        let dto = RegisterResponseDtoV2 {
+            alias: "Test Device".to_string(),
+            version: "2.2".to_string(),
+            device_model: None,
+            device_type: None,
+            fingerprint: "abc123".to_string(),
+            download: false,
+            color: None,
+        };
+        let json = serde_json::to_string(&dto).unwrap();
+        assert!(!json.contains("\"color\""));
+
+        let colored = RegisterResponseDtoV2 {
+            color: Some(0xFF19_76D2),
+            ..dto
+        };
+        let json = serde_json::to_string(&colored).unwrap();
+        assert!(json.contains(&format!("\"color\":{}", 0xFF19_76D2u32)));
+        assert_eq!(
+            serde_json::from_str::<RegisterResponseDtoV2>(&json)
+                .unwrap()
+                .color,
+            Some(0xFF19_76D2)
+        );
     }
 
     #[test]
@@ -235,6 +274,7 @@ mod tests {
                 port: 53317,
                 protocol: ProtocolType::Https,
                 download: false,
+                color: None,
             },
             files: HashMap::from([(
                 "file1".to_string(),

@@ -69,6 +69,7 @@ async fn start_register_server(
             device_model: Some("Rust".to_string()),
             device_type: Some(DeviceType::Headless),
             token: fingerprint.to_string(),
+            color: None, // [FLOW]
         },
         None,
         Some(ServerConfigV2 {
@@ -181,6 +182,7 @@ async fn start_instance_with_cert(
                 port: server_port,
                 protocol: ProtocolType::Http,
                 download: false,
+                color: localsend::multicast::AnnouncedColor::new(None), // [FLOW]
             },
             identity: DeviceIdentity {
                 cert_pem: cert.certificate_pem,
@@ -408,6 +410,7 @@ async fn test_discovery_works_without_multicast() {
                 port: announce_port(),
                 protocol: ProtocolType::Http,
                 download: false,
+                color: localsend::multicast::AnnouncedColor::new(None), // [FLOW]
             },
             identity: DeviceIdentity {
                 cert_pem: cert.certificate_pem,
@@ -500,6 +503,7 @@ fn inbound_peer(port: u16) -> DiscoveredDevice {
             protocol: ProtocolType::Http,
         }),
         download: false,
+        color: None, // [FLOW]
     }
 }
 

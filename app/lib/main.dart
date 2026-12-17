@@ -3,6 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:localsend_app/config/init.dart';
 import 'package:localsend_app/config/init_error.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/brand/flow_app_name.dart';
+import 'package:localsend_app/flow/font/flow_font.dart';
+import 'package:localsend_app/flow/theme/local_flow_dialog_blur.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/home_page.dart';
@@ -57,6 +60,8 @@ class LocalSendApp extends StatelessWidget {
     final (themeMode, colorMode, customColor) = ref.watch(
       settingsProvider.select((settings) => (settings.theme, settings.colorMode, settings.customColor)),
     );
+    // [FLOW] Chosen system font. Null keeps the locale font.
+    final flowFontFamily = ref.watch(flowFontFamilyProvider);
     final dynamicColors = ref.watch(dynamicColorsProvider);
     final isTv = ref.watch(tvProvider);
     return TrayWatcher(
@@ -87,14 +92,16 @@ class LocalSendApp extends StatelessWidget {
           },
           child: ShortcutWatcher(
             child: MaterialApp(
-              title: t.appName,
+              title: flowAppName, // [FLOW]
               locale: TranslationProvider.of(context).flutterLocale,
               supportedLocales: AppLocaleUtils.supportedLocales,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               debugShowCheckedModeBanner: false,
-              theme: getTheme(colorMode, customColor, Brightness.light, dynamicColors, isTv: isTv),
-              darkTheme: getTheme(colorMode, customColor, Brightness.dark, dynamicColors, isTv: isTv),
+              theme: getTheme(colorMode, customColor, Brightness.light, dynamicColors, isTv: isTv, flowFontFamily: flowFontFamily),
+              darkTheme: getTheme(colorMode, customColor, Brightness.dark, dynamicColors, isTv: isTv, flowFontFamily: flowFontFamily),
               themeMode: colorMode == ColorMode.oled ? ThemeMode.dark : themeMode,
+              // [FLOW] Counts open dialogs so the LocalFlow page can blur behind them.
+              navigatorObservers: [LocalFlowDialogBlur()],
               builder: (context, child) => WindowBrightnessWatcher(child: TvTextFieldShortcuts(child: child!)),
               navigatorKey: context.read(navigationProvider).key,
               home: RouterinoHome(

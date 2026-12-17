@@ -57,6 +57,25 @@ const RECEIVE_BUFFER_SIZE: usize = 65536;
 /// previous send surfaces on the next receive).
 const MAX_CONSECUTIVE_RECEIVE_ERRORS: u32 = 10;
 
+/// [FLOW] Highlight color shared by the announcement and the outgoing register.
+/// Cloning the device shares the cell, so one write updates both copies.
+#[derive(Clone, Debug)]
+pub struct AnnouncedColor(Arc<std::sync::Mutex<Option<u32>>>);
+
+impl AnnouncedColor {
+    pub fn new(color: Option<u32>) -> Self {
+        Self(Arc::new(std::sync::Mutex::new(color)))
+    }
+
+    pub fn get(&self) -> Option<u32> {
+        *self.0.lock().unwrap()
+    }
+
+    pub fn set(&self, color: Option<u32>) {
+        *self.0.lock().unwrap() = color;
+    }
+}
+
 /// The device information that is announced to the network.
 #[derive(Clone, Debug)]
 pub struct MulticastDevice {
@@ -87,6 +106,9 @@ pub struct MulticastDevice {
 
     /// Whether this device's download API is active.
     pub download: bool,
+
+    /// Highlight color (ARGB). Shared with the discovery copy of this device.
+    pub color: AnnouncedColor,
 }
 
 impl MulticastDevice {
@@ -100,6 +122,7 @@ impl MulticastDevice {
             port: self.port,
             protocol: self.protocol,
             download: self.download,
+            color: self.color.get(),
         }
     }
 }
@@ -408,6 +431,7 @@ mod tests {
             port: 53317,
             protocol: ProtocolType::Https,
             download: false,
+            color: AnnouncedColor::new(None),
         };
 
         let json = serde_json::to_string(&AnnouncedMessage {

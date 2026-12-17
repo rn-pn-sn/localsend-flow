@@ -1,4 +1,4 @@
-package org.localsend.localsend_app
+package org.localsend.localsend_flow
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager

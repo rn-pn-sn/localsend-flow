@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:localsend_app/gen/assets.gen.dart';
+import 'package:localsend_app/flow/changelog_loader.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/util/changelog.dart';
+import 'package:localsend_app/model/changelog.dart';
 import 'package:localsend_app/widget/changelog_release.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 
@@ -15,13 +14,14 @@ class ChangelogPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(t.changelogPage.title),
       ),
-      body: FutureBuilder(
-        future: rootBundle.loadString(Assets.changelog), // ignore: discarded_futures
+      body: FutureBuilder<List<ChangelogRelease>>(
+        // [FLOW] Fork releases sit above the matching upstream version. Titles stay "1.19.2 flow-1".
+        future: loadMergedChangelog(), // ignore: discarded_futures
         builder: (context, data) {
           if (!data.hasData) {
             return Container();
           }
-          final releases = parseChangelog(data.data!);
+          final releases = data.data!;
           return ResponsiveListView.builder(
             padding: const EdgeInsets.all(15),
             itemCount: releases.length,

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/receive/receive_flow.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
@@ -248,6 +249,10 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
     }
 
     final finishedCount = transferNotifier.getStatuses(widget.sessionId).where((s) => s == FileStatus.finished).length;
+    // [FLOW] The file's own folder wins. The session can still name the settings default.
+    final receiveFolder = receiveSession == null
+        ? null
+        : folderOfSavedFiles(receiveSession.files.values.map((file) => file.path)) ?? receiveSession.destinationDirectory;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
@@ -288,7 +293,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: Theme.of(context).textTheme.titleLarge),
-                        if (checkPlatformWithFileSystem() && receiveSession != null)
+                        if (checkPlatformWithFileSystem() && receiveFolder != null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Text.rich(
@@ -299,7 +304,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                                     style: const TextStyle(color: Colors.grey),
                                   ),
                                   TextSpan(
-                                    text: receiveSession.destinationDirectory,
+                                    text: receiveFolder,
                                     style: TextStyle(
                                       color: checkPlatform([TargetPlatform.iOS]) ? Colors.grey : Theme.of(context).colorScheme.primary,
                                     ),
@@ -307,7 +312,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                                         ? null
                                         : (TapGestureRecognizer()
                                             ..onTap = () async {
-                                              await openFolder(folderPath: receiveSession.destinationDirectory);
+                                              await openFolder(folderPath: receiveFolder);
                                             }),
                                   ),
                                 ],

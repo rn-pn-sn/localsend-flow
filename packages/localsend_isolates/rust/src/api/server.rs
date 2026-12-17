@@ -209,6 +209,8 @@ pub async fn start_server(
     device_model: Option<String>,
     device_type: Option<DeviceType>,
     fingerprint: String,
+    // [FLOW] Highlight color announced by this device. Absent when unset.
+    color: Option<u32>,
     pin: Option<String>,
     verify_checksums: bool,
     web: WebParams,
@@ -264,6 +266,7 @@ pub async fn start_server(
             device_model,
             device_type,
             token: fingerprint,
+            color,
         },
         internal_config,
         Some(ServerConfigV2 {
@@ -295,6 +298,12 @@ pub async fn start_server(
 }
 
 impl RsHttpServer {
+    /// [FLOW] Replaces the highlight color returned by register. Does not restart
+    /// the listeners or the active transfer.
+    pub async fn set_color(&self, color: Option<u32>) {
+        self.instance.handle.set_color(color).await;
+    }
+
     /// Emits server events until the server is stopped.
     /// Can only be listened to once.
     ///
@@ -800,6 +809,8 @@ pub struct _RegisterDtoV2 {
     pub port: u16,
     pub protocol: ProtocolType,
     pub download: bool,
+    // [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    pub color: Option<u32>,
 }
 
 #[frb(mirror(SessionEndReasonV2))]

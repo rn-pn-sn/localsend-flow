@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/flow/theme/local_flow_background.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/model/send_mode.dart';
@@ -172,7 +173,8 @@ final sendTabVmProvider = ViewProvider((ref) {
           ref.notifier(sendProvider).setBackground(session.sessionId, false);
           await context.push(
             () => SendPage(showAppBar: true, closeSessionOnClose: false, sessionId: session.sessionId),
-            transition: RouterinoTransition.fade(),
+            // [FLOW] Fade still names the page. The grid stays on the route.
+            transition: LocalFlowPageTransition(RouterinoTransition.fade()),
           );
           // Only restore background mode if the user actually backed out.
           // When the receiver accepts, the provider replaces this page with the ProgressPage,

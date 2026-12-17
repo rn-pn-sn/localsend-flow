@@ -38,6 +38,9 @@ pub struct DiscoveredDevice {
 
     /// Whether the device's download API is active.
     pub download: bool,
+
+    /// [FLOW] Highlight color (ARGB) last claimed by the device. Absent when it sent none.
+    pub color: Option<u32>,
 }
 
 /// A [`DiscoveredDevice`] as kept in the store.
@@ -600,6 +603,7 @@ mod tests {
             fingerprint: fingerprint.to_string(),
             channel: channel(host, 53317),
             download: false,
+            color: None,
         }
     }
 

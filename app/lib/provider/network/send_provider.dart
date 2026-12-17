@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/flow/theme/local_flow_background.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/model/state/send/send_session_state.dart';
@@ -155,7 +156,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       // ignore: use_build_context_synchronously, unawaited_futures
       Routerino.context.push(
         () => SendPage(showAppBar: false, closeSessionOnClose: true, sessionId: sessionId),
-        transition: RouterinoTransition.fade(),
+        // [FLOW] Fade still names the page. The grid stays on the route.
+        transition: LocalFlowPageTransition(RouterinoTransition.fade()),
       );
     }
 
@@ -451,7 +453,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
         Routerino.context
             .pushAndRemoveUntil(
               removeUntil: HomePage,
-              transition: RouterinoTransition.fade(),
+              // [FLOW] Fade still names the page. The grid stays on the route.
+              transition: LocalFlowPageTransition(RouterinoTransition.fade()),
               // immediately is not possible: https://github.com/flutter/flutter/issues/121910
               builder: () => ProgressPage(
                 showAppBar: background,

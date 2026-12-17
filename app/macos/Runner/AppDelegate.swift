@@ -52,6 +52,7 @@ class AppDelegate: FlutterAppDelegate {
         pendingLoginItemResults.removeAll()
         
         restoreDestinationFolderAccess()
+        restoreFlowActionAccess() // [FLOW]
     }
     
     override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -237,6 +238,22 @@ class AppDelegate: FlutterAppDelegate {
         case "openFirewallSettings":
             openFirewallSettings()
             result(nil)
+        // [FLOW] A flow action is a file the sandbox must still be allowed to open later.
+        case "saveFlowActionAccess":
+            let path = call.arguments as! String
+            do {
+                try saveFlowActionAccess(path)
+                result(nil)
+            } catch {
+                result(FlutterError(code: "FLOW_ACTION_ACCESS_FAILED", message: "Could not save access for a flow action", details: nil))
+            }
+        case "forgetFlowActionAccess":
+            forgetFlowActionAccess(call.arguments as! String)
+            result(nil)
+        case "openFlowAction":
+            openFlowAction(call.arguments, result: result)
+        case "flowActionIcon":
+            result(flowActionIcon(call.arguments as! String))
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -259,7 +276,7 @@ class AppDelegate: FlutterAppDelegate {
             Defaults[.destinationFolderBookmark] = nil
         }
     }
-    
+
     private func restoreDestinationFolderAccess() {
         guard let bookmarkData = Defaults[.destinationFolderBookmark] else { return }
         do {

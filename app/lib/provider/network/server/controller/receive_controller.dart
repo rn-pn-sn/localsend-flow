@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/flow/receive/flow_action.dart';
+import 'package:localsend_app/flow/receive/receive_flow.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/model/state/server/receiving_file.dart';
 import 'package:localsend_app/pages/home_page.dart';
@@ -129,14 +131,44 @@ class ReceiveController {
           statuses: {for (final file in files.values) file.id: FileStatus.queue},
         );
 
-    bool quickSave = settings.quickSave && server.getState().session?.isMessageRequest != true;
-    final quickSaveFromFavorites = settings.quickSaveFromFavorites && server.getState().session?.isMessageRequest != true;
+    final isMessage = server.getState().session?.isMessageRequest == true;
+    bool quickSave = settings.quickSave && !isMessage;
+    final quickSaveFromFavorites = settings.quickSaveFromFavorites && !isMessage;
     if (quickSaveFromFavorites && senderFavorite != null) {
       quickSave = true;
     }
-    if (server.getState().webUpload && settings.receiveViaLinkAutoAccept && server.getState().session?.isMessageRequest != true) {
+    if (server.getState().webUpload && settings.receiveViaLinkAutoAccept && !isMessage) {
       // The upload page (receive via link) is being served and requests should be accepted automatically.
       quickSave = true;
+    }
+
+    // [FLOW] One matching file is saved into that flow when quick save is on. Several files, or no match, still ask. A message keeps its own path.
+    final matchedFlow = receiveFlowForQuickSave(
+      isMessage: isMessage,
+      quickSave: (settings.quickSave || (settings.quickSaveFromFavorites && senderFavorite != null)) && !isMessage,
+      flows: senderFavorite?.flows ?? const [],
+      fileNames: [for (final file in files.values) file.fileName],
+    );
+    if (matchedFlow != null) {
+      final session = server.getState().session;
+      final duplicate = await receiveFlowDuplicateName(
+        flow: matchedFlow,
+        sessionDirectory: session?.destinationDirectory,
+        saveToGallery: session?.saveToGallery ?? false,
+        fileNames: [for (final file in files.values) file.fileName],
+      );
+      if (duplicate != null) {
+        // [FLOW] Reject before any byte is written. The sender sees the usual rejection.
+        final context = Routerino.context;
+        if (context.mounted) {
+          await showReceiveFlowDuplicateDialog(context, duplicate);
+        }
+        declineFileRequest();
+        return;
+      }
+      applyReceiveFlowChoice(server.ref, matchedFlow);
+    } else if (favoriteAsksForFlow(isMessage: isMessage, hasFlows: senderFavorite?.flows.isNotEmpty == true)) {
+      quickSave = false;
     }
 
     if (quickSave) {
@@ -410,6 +442,13 @@ class ReceiveController {
           ),
         ),
       );
+      // [FLOW] A chosen flow runs its action once, and only when nothing failed.
+      final ranFlowAction = await runPendingFlowAction(
+        sessionId: session.sessionId,
+        hasError: hasError,
+        isMessage: session.isMessageRequest,
+        savedPaths: flowSavedFilePaths(session.files.values.map((file) => file.path)),
+      );
       final settings = server.ref.read(settingsProvider);
       // Only auto-close fully successful sessions: a failed file may still be
       // retried by the sender (e.g. after a checksum mismatch), which requires
@@ -432,7 +471,7 @@ class ReceiveController {
           Routerino.context.pushRootImmediately(() => const HomePage(initialTab: HomeTab.receive, appStart: false));
 
           // open the dialog to open file instantly
-          if (filePath != null && filePath.isNotEmpty) {
+          if (!ranFlowAction && filePath != null && filePath.isNotEmpty) {
             // ignore: discarded_futures
             OpenFileDialog.open(
               Routerino.context, // ignore: use_build_context_synchronously

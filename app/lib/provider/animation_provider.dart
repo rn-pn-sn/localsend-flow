@@ -1,4 +1,5 @@
 import 'package:flutter/scheduler.dart';
+import 'package:localsend_app/flow/theme/local_flow_background.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -20,7 +21,8 @@ final animationProvider = ViewProvider<bool>((ref) {
   if (animations) {
     setDefaultRouteTransition();
   } else {
-    Routerino.transition = RouterinoTransition.noTransition;
+    // [FLOW] The wrapper keeps the LocalFlow grid behind a transparent scaffold.
+    Routerino.transition = const LocalFlowPageTransition(RouterinoTransition.noTransition);
   }
 
   return animations;
@@ -28,9 +30,10 @@ final animationProvider = ViewProvider<bool>((ref) {
 
 void setDefaultRouteTransition() {
   // use the "slide" transition for desktop
+  // [FLOW] LocalFlow paints its grid inside the same route and keeps the page name.
   if (checkPlatformIsDesktop()) {
-    Routerino.transition = RouterinoTransition.cupertino;
+    Routerino.transition = const LocalFlowPageTransition(RouterinoTransition.cupertino);
   } else {
-    Routerino.transition = RouterinoTransition.material;
+    Routerino.transition = const LocalFlowPageTransition(RouterinoTransition.material);
   }
 }

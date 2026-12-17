@@ -15,6 +15,8 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
   static FavoriteDeviceMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = FavoriteDeviceMapper._());
+      DeviceTypeMapper.ensureInitialized();
+      FavoriteFlowMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -42,6 +44,25 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
     opt: true,
     def: false,
   );
+  static DeviceType? _$deviceType(FavoriteDevice v) => v.deviceType;
+  static const Field<FavoriteDevice, DeviceType> _f$deviceType = Field(
+    'deviceType',
+    _$deviceType,
+    opt: true,
+  );
+  static int? _$color(FavoriteDevice v) => v.color;
+  static const Field<FavoriteDevice, int> _f$color = Field(
+    'color',
+    _$color,
+    opt: true,
+  );
+  static List<FavoriteFlow> _$flows(FavoriteDevice v) => v.flows;
+  static const Field<FavoriteDevice, List<FavoriteFlow>> _f$flows = Field(
+    'flows',
+    _$flows,
+    opt: true,
+    def: const [],
+  );
 
   @override
   final MappableFields<FavoriteDevice> fields = const {
@@ -51,6 +72,9 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
     #port: _f$port,
     #alias: _f$alias,
     #customAlias: _f$customAlias,
+    #deviceType: _f$deviceType,
+    #color: _f$color,
+    #flows: _f$flows,
   };
 
   static FavoriteDevice _instantiate(DecodingData data) {
@@ -61,6 +85,9 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
       port: data.dec(_f$port),
       alias: data.dec(_f$alias),
       customAlias: data.dec(_f$customAlias),
+      deviceType: data.dec(_f$deviceType),
+      color: data.dec(_f$color),
+      flows: data.dec(_f$flows),
     );
   }
 
@@ -126,6 +153,12 @@ extension FavoriteDeviceValueCopy<$R, $Out>
 
 abstract class FavoriteDeviceCopyWith<$R, $In extends FavoriteDevice, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
+  ListCopyWith<
+    $R,
+    FavoriteFlow,
+    FavoriteFlowCopyWith<$R, FavoriteFlow, FavoriteFlow>
+  >
+  get flows;
   $R call({
     String? id,
     String? fingerprint,
@@ -133,6 +166,9 @@ abstract class FavoriteDeviceCopyWith<$R, $In extends FavoriteDevice, $Out>
     int? port,
     String? alias,
     bool? customAlias,
+    DeviceType? deviceType,
+    int? color,
+    List<FavoriteFlow>? flows,
   });
   FavoriteDeviceCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -148,6 +184,17 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
   late final ClassMapperBase<FavoriteDevice> $mapper =
       FavoriteDeviceMapper.ensureInitialized();
   @override
+  ListCopyWith<
+    $R,
+    FavoriteFlow,
+    FavoriteFlowCopyWith<$R, FavoriteFlow, FavoriteFlow>
+  >
+  get flows => ListCopyWith(
+    $value.flows,
+    (v, t) => v.copyWith.$chain(t),
+    (v) => call(flows: v),
+  );
+  @override
   $R call({
     String? id,
     String? fingerprint,
@@ -155,6 +202,9 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
     int? port,
     String? alias,
     bool? customAlias,
+    Object? deviceType = $none,
+    Object? color = $none,
+    List<FavoriteFlow>? flows,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -163,6 +213,9 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
       if (port != null) #port: port,
       if (alias != null) #alias: alias,
       if (customAlias != null) #customAlias: customAlias,
+      if (deviceType != $none) #deviceType: deviceType,
+      if (color != $none) #color: color,
+      if (flows != null) #flows: flows,
     }),
   );
   @override
@@ -173,6 +226,9 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
     port: data.get(#port, or: $value.port),
     alias: data.get(#alias, or: $value.alias),
     customAlias: data.get(#customAlias, or: $value.customAlias),
+    deviceType: data.get(#deviceType, or: $value.deviceType),
+    color: data.get(#color, or: $value.color),
+    flows: data.get(#flows, or: $value.flows),
   );
 
   @override

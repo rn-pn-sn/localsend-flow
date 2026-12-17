@@ -71,10 +71,11 @@ jobs:
           test "$(grep -cF 'cp -r ../' "$F")" -eq 4
           sed -i "s|'(4755, root, root) %{_datadir}/pixmaps/|'(644, root, root) %{_datadir}/pixmaps/|" "$F"
           test "$(grep -cF "'(644, root, root) %{_datadir}/pixmaps/" "$F")" -eq 1
-          sed -i "s|'StartupNotify': startupNotify,|&\n        'StartupWMClass': 'org.localsend.localsend_app',|" "$F"
-          test "$(grep -cF "'StartupWMClass': 'org.localsend.localsend_app'," "$F")" -eq 1
-          sed -i 's|applications/%{name}\.desktop|applications/org.localsend.localsend_app.desktop|g' "$F"
-          test "$(grep -cF 'applications/org.localsend.localsend_app.desktop' "$F")" -eq 2
+          # [FLOW] Desktop file id and window class follow the fork.
+          sed -i "s|'StartupNotify': startupNotify,|&\n        'StartupWMClass': 'org.localsend.localsend_flow',|" "$F"
+          test "$(grep -cF "'StartupWMClass': 'org.localsend.localsend_flow'," "$F")" -eq 1
+          sed -i 's|applications/%{name}\.desktop|applications/org.localsend.localsend_flow.desktop|g' "$F"
+          test "$(grep -cF 'applications/org.localsend.localsend_flow.desktop' "$F")" -eq 2
           dart pub global deactivate flutter_distributor
           dart pub global activate flutter_distributor
 

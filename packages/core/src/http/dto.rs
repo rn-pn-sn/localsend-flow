@@ -46,6 +46,10 @@ pub struct RegisterDto {
 
     #[serde(default, skip_serializing_if = "is_default")]
     pub has_web_interface: bool,
+
+    /// [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u32>,
 }
 
 impl From<RegisterDto> for RegisterDtoV2 {
@@ -59,6 +63,7 @@ impl From<RegisterDto> for RegisterDtoV2 {
             port: v3.port,
             protocol: v3.protocol,
             download: v3.has_web_interface,
+            color: v3.color,
         }
     }
 }
@@ -81,6 +86,10 @@ pub struct RegisterResponseDto {
 
     #[serde(default, skip_serializing_if = "is_default")]
     pub has_web_interface: bool,
+
+    /// [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -138,6 +147,7 @@ impl From<RegisterResponseDtoV2> for RegisterResponseDto {
             device_type: v2.device_type,
             token: v2.fingerprint,
             has_web_interface: v2.download,
+            color: v2.color,
         }
     }
 }

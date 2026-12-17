@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:localsend_app/flow/brand/flow_app_name.dart';
 import 'package:localsend_app/gen/assets.gen.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
@@ -32,7 +33,7 @@ Future<void> initTray() async {
       String icon;
       if (await File('/.flatpak-info').exists()) {
         // Icon for Flatpak, which must exist in /app/share/icons/hicolor/*x*/apps.
-        icon = 'org.localsend.localsend_app-tray';
+        icon = 'org.localsend.localsend_flow-tray';
       } else if (Platform.environment.containsKey('SNAP')) {
         // tray_manager only resolves the asset path against the executable directory when it does not detect a sandbox,
         // and it treats $SNAP as one. The relative path would then reach libayatana-appindicator, which interprets
@@ -61,7 +62,7 @@ Future<void> initTray() async {
     // No Linux implementation for setToolTip available as of tray_manager 0.2.2
     // https://pub.dev/packages/tray_manager#api
     if (!checkPlatform([TargetPlatform.linux])) {
-      await tm.trayManager.setToolTip(t.appName);
+      await tm.trayManager.setToolTip(flowAppName); // [FLOW]
     }
   } catch (e) {
     _logger.warning('Failed to init tray', e);

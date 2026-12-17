@@ -72,6 +72,11 @@ const _aliasKey = 'ls_alias';
 const _themeKey = 'ls_theme'; // now called brightness
 const _colorKey = 'ls_color';
 const _customColorKey = 'ls_custom_color'; // RRGGBB hex, used by ColorMode.custom
+// [FLOW] System font family. Absent means the locale font.
+const _flowFontFamilyKey = 'flow_font_family';
+
+// [FLOW] Own device color as a decimal ARGB string. Absent means no color.
+const _flowDeviceColorKey = 'flow_device_color';
 const _localeKey = 'ls_locale';
 const _portKey = 'ls_port';
 const _networkWhitelistKey = 'ls_network_whitelist';
@@ -183,6 +188,11 @@ class PersistenceService {
         _logger.info('System animations are disabled, disabling animations in the app.');
         await prefs.setBool(_enableAnimations, false);
       }
+    }
+
+    // [FLOW] LocalFlowy was renamed to LocalFlow. Keep the saved choice.
+    if (prefs.getString(_colorKey) == 'localflowy') {
+      await prefs.setString(_colorKey, ColorMode.localflow.name);
     }
 
     if (prefs.getString(_colorKey) == null) {
@@ -304,6 +314,10 @@ class PersistenceService {
     if (value == null) {
       return ColorMode.system;
     }
+    // [FLOW] LocalFlowy was renamed to LocalFlow.
+    if (value == 'localflowy') {
+      return ColorMode.localflow;
+    }
     return ColorMode.values.firstWhereOrNull((color) => color.name == value) ?? ColorMode.system;
   }
 
@@ -322,6 +336,42 @@ class PersistenceService {
 
   Future<void> setCustomColor(Color color) async {
     await _prefs.setString(_customColorKey, color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2));
+  }
+
+  // [FLOW] Null keeps the locale font.
+  String? getFlowFontFamily() {
+    final value = _prefs.getString(_flowFontFamilyKey)?.trim();
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    return value;
+  }
+
+  Future<void> setFlowFontFamily(String? family) async {
+    final value = family?.trim();
+    if (value == null || value.isEmpty) {
+      await _prefs.remove(_flowFontFamilyKey);
+    } else {
+      await _prefs.setString(_flowFontFamilyKey, value);
+    }
+  }
+
+  // [FLOW] Absent key means this device announces no color.
+  int? getFlowDeviceColor() {
+    final value = _prefs.getString(_flowDeviceColorKey);
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    return int.tryParse(value);
+  }
+
+  // [FLOW] Removes the key when [color] is null.
+  Future<void> setFlowDeviceColor(int? color) async {
+    if (color == null) {
+      await _prefs.remove(_flowDeviceColorKey);
+    } else {
+      await _prefs.setString(_flowDeviceColorKey, color.toString());
+    }
   }
 
   AppLocale? getLocale() {
@@ -440,8 +490,9 @@ class PersistenceService {
     await _prefs.setBool(_saveToGallery, saveToGallery);
   }
 
+  // [FLOW] Absent key means history stays off. A saved choice is left as it is.
   bool isSaveToHistory() {
-    return _prefs.getBool(_saveToHistory) ?? true;
+    return _prefs.getBool(_saveToHistory) ?? false;
   }
 
   Future<void> setSaveToHistory(bool saveToHistory) async {

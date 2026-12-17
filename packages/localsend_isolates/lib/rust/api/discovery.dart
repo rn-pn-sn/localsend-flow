@@ -44,6 +44,7 @@ Future<RsDiscovery> startDiscovery({
   required String fingerprint,
   required ProtocolType protocol,
   required bool download,
+  int? color,
   required String certPem,
   required String privateKeyPem,
   required BigInt timeoutMs,
@@ -59,6 +60,7 @@ Future<RsDiscovery> startDiscovery({
   fingerprint: fingerprint,
   protocol: protocol,
   download: download,
+  color: color,
   certPem: certPem,
   privateKeyPem: privateKeyPem,
   timeoutMs: timeoutMs,
@@ -66,15 +68,6 @@ Future<RsDiscovery> startDiscovery({
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RsDiscovery>>
 abstract class RsDiscovery implements RustOpaqueInterface {
-  /// Announces this device to the network, which makes every other LocalSend
-  /// device on it register with this device over HTTP.
-  ///
-  /// Devices registering in response arrive at the application as server
-  /// events, not here: feed them back via [RsDiscovery::observe_inbound].
-  ///
-  /// Returns once the whole announcement burst has been sent, which takes a
-  /// few seconds, or immediately once the discovery has been stopped or
-  /// multicast is unavailable.
   Future<void> announce();
 
   /// The retained observations of a stored device, oldest first, capped at
@@ -153,6 +146,19 @@ abstract class RsDiscovery implements RustOpaqueInterface {
   /// Turned off while the HTTP server is not running: the answer would
   /// advertise a port that nobody listens on.
   Future<void> setAnswerAnnouncements({required bool answer});
+
+  /// Announces this device to the network, which makes every other LocalSend
+  /// device on it register with this device over HTTP.
+  ///
+  /// Devices registering in response arrive at the application as server
+  /// events, not here: feed them back via [RsDiscovery::observe_inbound].
+  ///
+  /// Returns once the whole announcement burst has been sent, which takes a
+  /// few seconds, or immediately once the discovery has been stopped or
+  /// multicast is unavailable.
+  /// Replaces the highlight color sent in announcements and outgoing
+  /// register requests. Does not restart discovery.
+  Future<void> setColor({int? color});
 
   /// Stops the discovery, which also ends the [RsDiscovery::listen] stream.
   /// Returns after all sockets are closed, so the port can be bound again.
@@ -263,6 +269,9 @@ class RsDiscoveredDevice {
   /// Whether the device's download API is active.
   final bool download;
 
+  /// Highlight color (ARGB) claimed by the device. Absent when it sent none.
+  final int? color;
+
   const RsDiscoveredDevice({
     required this.alias,
     required this.version,
@@ -273,6 +282,7 @@ class RsDiscoveredDevice {
     required this.port,
     required this.protocol,
     required this.download,
+    this.color,
   });
 
   @override
@@ -285,7 +295,8 @@ class RsDiscoveredDevice {
       host.hashCode ^
       port.hashCode ^
       protocol.hashCode ^
-      download.hashCode;
+      download.hashCode ^
+      color.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -300,7 +311,8 @@ class RsDiscoveredDevice {
           host == other.host &&
           port == other.port &&
           protocol == other.protocol &&
-          download == other.download;
+          download == other.download &&
+          color == other.color;
 }
 
 @freezed
@@ -405,6 +417,9 @@ class RsStoredDevice {
   /// Whether the device's download API is active.
   final bool download;
 
+  /// Highlight color (ARGB) last claimed by the device. Absent when it sent none.
+  final int? color;
+
   /// Every address the device was observed on, in the order to dial them
   /// (reachable before untested before failed, then global IPv6 before IPv4
   /// before link-local, then most recently confirmed first). Never empty:
@@ -418,12 +433,20 @@ class RsStoredDevice {
     this.deviceType,
     required this.fingerprint,
     required this.download,
+    this.color,
     required this.channels,
   });
 
   @override
   int get hashCode =>
-      alias.hashCode ^ version.hashCode ^ deviceModel.hashCode ^ deviceType.hashCode ^ fingerprint.hashCode ^ download.hashCode ^ channels.hashCode;
+      alias.hashCode ^
+      version.hashCode ^
+      deviceModel.hashCode ^
+      deviceType.hashCode ^
+      fingerprint.hashCode ^
+      download.hashCode ^
+      color.hashCode ^
+      channels.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -436,5 +459,6 @@ class RsStoredDevice {
           deviceType == other.deviceType &&
           fingerprint == other.fingerprint &&
           download == other.download &&
+          color == other.color &&
           channels == other.channels;
 }

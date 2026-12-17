@@ -501,6 +501,8 @@ class DeviceMapper extends ClassMapperBase<Device> {
   );
   static bool _$download(Device v) => v.download;
   static const Field<Device, bool> _f$download = Field('download', _$download);
+  static int? _$color(Device v) => v.color;
+  static const Field<Device, int> _f$color = Field('color', _$color, opt: true);
   static List<DeviceChannel> _$channels(Device v) => v.channels;
   static const Field<Device, List<DeviceChannel>> _f$channels = Field(
     'channels',
@@ -519,6 +521,7 @@ class DeviceMapper extends ClassMapperBase<Device> {
     #deviceModel: _f$deviceModel,
     #deviceType: _f$deviceType,
     #download: _f$download,
+    #color: _f$color,
     #channels: _f$channels,
   };
 
@@ -534,6 +537,7 @@ class DeviceMapper extends ClassMapperBase<Device> {
       deviceModel: data.dec(_f$deviceModel),
       deviceType: data.dec(_f$deviceType),
       download: data.dec(_f$download),
+      color: data.dec(_f$color),
       channels: data.dec(_f$channels),
     );
   }
@@ -601,6 +605,7 @@ abstract class DeviceCopyWith<$R, $In extends Device, $Out>
     String? deviceModel,
     DeviceType? deviceType,
     bool? download,
+    int? color,
     List<DeviceChannel>? channels,
   });
   DeviceCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
@@ -635,6 +640,7 @@ class _DeviceCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Device, $Out>
     Object? deviceModel = $none,
     DeviceType? deviceType,
     bool? download,
+    Object? color = $none,
     List<DeviceChannel>? channels,
   }) => $apply(
     FieldCopyWithData({
@@ -648,6 +654,7 @@ class _DeviceCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Device, $Out>
       if (deviceModel != $none) #deviceModel: deviceModel,
       if (deviceType != null) #deviceType: deviceType,
       if (download != null) #download: download,
+      if (color != $none) #color: color,
       if (channels != null) #channels: channels,
     }),
   );
@@ -663,6 +670,7 @@ class _DeviceCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Device, $Out>
     deviceModel: data.get(#deviceModel, or: $value.deviceModel),
     deviceType: data.get(#deviceType, or: $value.deviceType),
     download: data.get(#download, or: $value.download),
+    color: data.get(#color, or: $value.color),
     channels: data.get(#channels, or: $value.channels),
   );
 

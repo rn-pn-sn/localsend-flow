@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/favorites/favorite_color.dart';
+import 'package:localsend_app/flow/receive/receive_flow.dart';
+import 'package:localsend_app/flow/receive/receive_flow_choice.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/receive_options_page.dart';
@@ -100,178 +103,197 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
             autofocus: true,
             onKeyEvent: (node, event) => _onKeyEvent(vm, node, event),
             child: Scaffold(
-              body: SafeArea(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
-                    child: Builder(
-                      builder: (context) {
-                        final height = MediaQuery.of(context).size.height;
-                        final smallUi = vm.message != null && height < 600;
-                        return Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: smallUi ? 20 : 30),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    Column(
-                                      children: [
-                                        if (vm.showSenderInfo && !smallUi)
-                                          Padding(
-                                            padding: const EdgeInsets.only(bottom: 10),
-                                            child: Icon(vm.sender.deviceType.icon, size: 64),
-                                          ),
-                                        Builder(
-                                          builder: (context) {
-                                            final alias = senderFavoriteEntry?.alias ?? vm.sender.alias;
-                                            if (alias.isEmpty) {
-                                              return Text('', style: TextStyle(fontSize: smallUi ? 32 : 48));
-                                            }
-                                            return FittedBox(
-                                              child: Text(
-                                                alias,
-                                                style: TextStyle(fontSize: smallUi ? 32 : 48),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                        if (vm.showSenderInfo && vm.sender.deviceModel != null) ...[
-                                          const SizedBox(height: 10),
-                                          Center(
-                                            child: DeviceBadge(
-                                              backgroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
-                                              foregroundColor: Theme.of(context).colorScheme.onInverseSurface,
-                                              label: vm.sender.deviceModel!,
+              // [FLOW] Favorite color wins over the color the sender announced.
+              body: FavoriteColorHighlight(
+                color: deviceHighlightColor(announced: vm.sender.color, favorite: senderFavoriteEntry?.color),
+                wash: true,
+                child: SafeArea(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
+                      child: Builder(
+                        builder: (context) {
+                          final height = MediaQuery.of(context).size.height;
+                          final smallUi = vm.message != null && height < 600;
+                          return Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20, vertical: smallUi ? 20 : 30),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      Column(
+                                        children: [
+                                          if (vm.showSenderInfo && !smallUi)
+                                            Padding(
+                                              padding: const EdgeInsets.only(bottom: 10),
+                                              child: Icon(vm.sender.deviceType.icon, size: 64),
                                             ),
+                                          Builder(
+                                            builder: (context) {
+                                              final alias = senderFavoriteEntry?.alias ?? vm.sender.alias;
+                                              if (alias.isEmpty) {
+                                                return Text('', style: TextStyle(fontSize: smallUi ? 32 : 48));
+                                              }
+                                              return FittedBox(
+                                                child: Text(
+                                                  alias,
+                                                  style: TextStyle(fontSize: smallUi ? 32 : 48),
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                              );
+                                            },
                                           ),
+                                          if (vm.showSenderInfo && vm.sender.deviceModel != null) ...[
+                                            const SizedBox(height: 10),
+                                            Center(
+                                              child: DeviceBadge(
+                                                backgroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+                                                foregroundColor: Theme.of(context).colorScheme.onInverseSurface,
+                                                label: vm.sender.deviceModel!,
+                                              ),
+                                            ),
+                                          ],
                                         ],
-                                      ],
-                                    ),
+                                      ),
 
-                                    Column(
-                                      children: [
-                                        Text(
-                                          vm.message != null
-                                              ? (vm.isLink ? t.receivePage.subTitleLink : t.receivePage.subTitleMessage)
-                                              : t.receivePage.subTitle(n: vm.files.length),
-                                          style: smallUi ? null : Theme.of(context).textTheme.titleLarge,
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        if (vm.showSenderInfo && vm.message == null)
-                                          Padding(
-                                            padding: const EdgeInsets.only(top: 8),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                      Column(
+                                        children: [
+                                          Text(
+                                            vm.message != null
+                                                ? (vm.isLink ? t.receivePage.subTitleLink : t.receivePage.subTitleMessage)
+                                                : t.receivePage.subTitle(n: vm.files.length),
+                                            style: smallUi ? null : Theme.of(context).textTheme.titleLarge,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          if (vm.showSenderInfo && vm.message == null)
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 8),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  TextButton.icon(
+                                                    onPressed: !vm.sender.https
+                                                        ? null
+                                                        : () async => await context.push(
+                                                            () => VerifyPage(
+                                                              fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
+                                                            ),
+                                                          ),
+                                                    style: TextButton.styleFrom(
+                                                      foregroundColor: Theme.of(context).colorScheme.onSurface,
+                                                    ),
+                                                    icon: Icon(Icons.verified_user),
+                                                    label: Text(t.verifyPage.title),
+                                                  ),
+                                                  TextButton.icon(
+                                                    style: TextButton.styleFrom(
+                                                      foregroundColor: Theme.of(context).colorScheme.onSurface,
+                                                    ),
+                                                    onPressed: () async {
+                                                      await context.push(() => ReceiveOptionsPage(vm));
+                                                    },
+                                                    icon: const Icon(Icons.settings),
+                                                    label: Text(t.receiveOptionsPage.title),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          if (vm.message != null)
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
                                               children: [
-                                                TextButton.icon(
-                                                  onPressed: !vm.sender.https
-                                                      ? null
-                                                      : () async => await context.push(
+                                                Padding(
+                                                  padding: const EdgeInsets.only(top: 20),
+                                                  child: SizedBox(
+                                                    height: 100,
+                                                    child: Card(
+                                                      child: SingleChildScrollView(
+                                                        child: Padding(
+                                                          padding: const EdgeInsets.all(10),
+                                                          child: SelectableText(
+                                                            vm.message!,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 10),
+                                                Wrap(
+                                                  alignment: WrapAlignment.center,
+                                                  spacing: 20,
+                                                  runSpacing: 10,
+                                                  children: [
+                                                    if (vm.showSenderInfo)
+                                                      ElevatedButton.icon(
+                                                        onPressed: () async => await context.push(
                                                           () => VerifyPage(
                                                             fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
                                                           ),
                                                         ),
-                                                  style: TextButton.styleFrom(
-                                                    foregroundColor: Theme.of(context).colorScheme.onSurface,
-                                                  ),
-                                                  icon: Icon(Icons.verified_user),
-                                                  label: Text(t.verifyPage.title),
-                                                ),
-                                                TextButton.icon(
-                                                  style: TextButton.styleFrom(
-                                                    foregroundColor: Theme.of(context).colorScheme.onSurface,
-                                                  ),
-                                                  onPressed: () async {
-                                                    await context.push(() => ReceiveOptionsPage(vm));
-                                                  },
-                                                  icon: const Icon(Icons.settings),
-                                                  label: Text(t.receiveOptionsPage.title),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        if (vm.message != null)
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.only(top: 20),
-                                                child: SizedBox(
-                                                  height: 100,
-                                                  child: Card(
-                                                    child: SingleChildScrollView(
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.all(10),
-                                                        child: SelectableText(
-                                                          vm.message!,
-                                                        ),
+                                                        icon: Icon(Icons.verified_user),
+                                                        label: Text(t.verifyPage.title),
                                                       ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 10),
-                                              Wrap(
-                                                alignment: WrapAlignment.center,
-                                                spacing: 20,
-                                                runSpacing: 10,
-                                                children: [
-                                                  if (vm.showSenderInfo)
                                                     ElevatedButton.icon(
-                                                      onPressed: () async => await context.push(
-                                                        () => VerifyPage(
-                                                          fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
-                                                        ),
-                                                      ),
-                                                      icon: Icon(Icons.verified_user),
-                                                      label: Text(t.verifyPage.title),
-                                                    ),
-                                                  ElevatedButton.icon(
-                                                    onPressed: () {
-                                                      unawaited(
-                                                        Clipboard.setData(ClipboardData(text: vm.message!)),
-                                                      );
-                                                      if (checkPlatformIsDesktop()) {
-                                                        context.showSnackBar(t.general.copiedToClipboard);
-                                                      }
-                                                      vm.onAccept();
-                                                      context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
-                                                    },
-                                                    icon: Icon(Icons.copy),
-                                                    label: Text(t.general.copy),
-                                                  ),
-                                                  if (vm.isLink)
-                                                    ElevatedButton.icon(
-                                                      style: ElevatedButton.styleFrom(
-                                                        backgroundColor: Theme.of(context).colorScheme.primary,
-                                                        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                                                      ),
                                                       onPressed: () {
-                                                        // ignore: discarded_futures
-                                                        launchUrl(Uri.parse(vm.message!), mode: LaunchMode.externalApplication);
+                                                        unawaited(
+                                                          Clipboard.setData(ClipboardData(text: vm.message!)),
+                                                        );
+                                                        if (checkPlatformIsDesktop()) {
+                                                          context.showSnackBar(t.general.copiedToClipboard);
+                                                        }
                                                         vm.onAccept();
                                                         context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
                                                       },
-                                                      icon: Icon(Icons.open_in_new),
-                                                      label: Text(t.general.open),
+                                                      icon: Icon(Icons.copy),
+                                                      label: Text(t.general.copy),
                                                     ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                      ],
-                                    ),
-                                  ],
+                                                    if (vm.isLink)
+                                                      ElevatedButton.icon(
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor: Theme.of(context).colorScheme.primary,
+                                                          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                                                        ),
+                                                        onPressed: () {
+                                                          // ignore: discarded_futures
+                                                          launchUrl(Uri.parse(vm.message!), mode: LaunchMode.externalApplication);
+                                                          vm.onAccept();
+                                                          context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+                                                        },
+                                                        icon: Icon(Icons.open_in_new),
+                                                        label: Text(t.general.open),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              _Actions(vm),
-                            ],
-                          ),
-                        );
-                      },
+                                // [FLOW] A favorite with flows picks a panel instead of Accept. Messages keep their own actions.
+                                if (favoriteAsksForFlow(
+                                  isMessage: vm.message != null,
+                                  hasFlows: senderFavoriteEntry?.flows.isNotEmpty == true,
+                                ))
+                                  ReceiveFlowChoice(
+                                    flows: senderFavoriteEntry!.flows,
+                                    onAccept: vm.onAccept,
+                                    onDecline: () {
+                                      vm.onDecline();
+                                      context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+                                    },
+                                  )
+                                else
+                                  _Actions(vm),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -302,7 +324,12 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
       // Only while no button is focused, so that Enter still activates the focused button.
       // Select is the OK key of a TV remote (D-pad center).
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter || LogicalKeyboardKey.select when node.hasPrimaryFocus:
-        if (ref.read(selectedReceivingFilesProvider).isNotEmpty) {
+        // [FLOW] Flows need an explicit panel. Enter must not accept into the default folder.
+        final asksForFlow = favoriteAsksForFlow(
+          isMessage: vm.message != null,
+          hasFlows: ref.read(favoritesProvider).findDevice(vm.sender)?.flows.isNotEmpty == true,
+        );
+        if (!asksForFlow && ref.read(selectedReceivingFilesProvider).isNotEmpty) {
           vm.onAccept();
         }
         return KeyEventResult.handled;

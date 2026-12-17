@@ -34,6 +34,7 @@ Future<RsHttpServer> startServer({
   String? deviceModel,
   DeviceType? deviceType,
   required String fingerprint,
+  int? color,
   String? pin,
   required bool verifyChecksums,
   required WebParams web,
@@ -46,6 +47,7 @@ Future<RsHttpServer> startServer({
   deviceModel: deviceModel,
   deviceType: deviceType,
   fingerprint: fingerprint,
+  color: color,
   pin: pin,
   verifyChecksums: verifyChecksums,
   web: web,
@@ -118,6 +120,10 @@ abstract class RsHttpServer implements RustOpaqueInterface {
   /// Passing `None` declines the request.
   Future<void> respondPrepareUpload({List<String>? acceptedFileIds});
 
+  /// Replaces the highlight color returned by register. Does not restart
+  /// the listeners or the active transfer.
+  Future<void> setColor({int? color});
+
   /// Stops the server.
   /// Returns after the listeners are closed, so the port can be bound again.
   Future<void> stop();
@@ -132,6 +138,7 @@ class RegisterDtoV2 {
   final int port;
   final ProtocolType protocol;
   final bool download;
+  final int? color;
 
   const RegisterDtoV2({
     required this.alias,
@@ -142,6 +149,7 @@ class RegisterDtoV2 {
     required this.port,
     required this.protocol,
     required this.download,
+    this.color,
   });
 
   @override
@@ -153,7 +161,8 @@ class RegisterDtoV2 {
       fingerprint.hashCode ^
       port.hashCode ^
       protocol.hashCode ^
-      download.hashCode;
+      download.hashCode ^
+      color.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -167,7 +176,8 @@ class RegisterDtoV2 {
           fingerprint == other.fingerprint &&
           port == other.port &&
           protocol == other.protocol &&
-          download == other.download;
+          download == other.download &&
+          color == other.color;
 }
 
 @freezed

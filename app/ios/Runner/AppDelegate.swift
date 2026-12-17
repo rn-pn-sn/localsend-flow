@@ -18,6 +18,9 @@ import Flutter
     channel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
         if call.method == "isReduceMotionEnabled" {
           result(UIAccessibility.isReduceMotionEnabled)
+        } else if call.method == "systemFontFamilies" {
+          // [FLOW] Names CoreText resolves. The picker lives in Dart.
+          result(UIFont.familyNames)
         } else {
           result(FlutterMethodNotImplemented)
         }

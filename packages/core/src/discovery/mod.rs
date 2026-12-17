@@ -160,6 +160,7 @@ impl DiscoveryState {
             port: self.device.port,
             protocol: self.device.protocol,
             download: self.device.download,
+            color: self.device.color.get(),
         }
     }
 
@@ -429,6 +430,12 @@ impl DiscoveryHandle {
         self.state.answering.store(answer, Ordering::Relaxed);
     }
 
+    /// [FLOW] Replaces the highlight color sent in announcements and outgoing register
+    /// requests. Both copies share one cell, so this updates them together.
+    pub fn set_color(&self, color: Option<u32>) {
+        self.state.device.color.set(color);
+    }
+
     /// Puts a device that reached this device's HTTP server into the store,
     /// e.g. one that answered an announcement by registering. The
     /// confirmation is emitted as `Discovered` or `Updated`; returns `true`
@@ -640,6 +647,7 @@ async fn answer_announcement(
             protocol: message.protocol,
         }),
         download: message.download,
+        color: message.color,
     };
     dial(&state, device, Some(announcement)).await;
 }
@@ -762,5 +770,6 @@ fn confirmed_device(
             protocol,
         }),
         download: response.download,
+        color: response.color,
     }
 }

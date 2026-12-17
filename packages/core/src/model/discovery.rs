@@ -138,6 +138,11 @@ pub struct MulticastMessageV2 {
     /// Whether the download API (sections 5.2, 5.3) is active.
     #[serde(default)]
     pub download: bool,
+
+    /// [FLOW] Highlight color (ARGB). Absent on devices that do not send one,
+    /// including original LocalSend. Omitted from the announcement when unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<u32>,
 }
 
 #[cfg(test)]
@@ -155,6 +160,7 @@ mod tests {
             port: 53317,
             protocol: ProtocolType::Https,
             download: true,
+            color: None,
         };
 
         let json = serde_json::to_string(&msg).unwrap();
@@ -164,6 +170,34 @@ mod tests {
         assert!(json.contains("\"download\":true"));
         assert!(json.contains("\"protocol\":\"https\""));
         assert!(json.contains("\"deviceType\":\"mobile\""));
+        assert!(!json.contains("\"color\""));
+    }
+
+    #[test]
+    fn test_multicast_message_color_round_trip() {
+        let mut msg = MulticastMessageV2 {
+            alias: "Nice Orange".to_string(),
+            version: "2.2".to_string(),
+            device_model: None,
+            device_type: None,
+            fingerprint: "fp".to_string(),
+            port: 53317,
+            protocol: ProtocolType::Https,
+            download: false,
+            color: Some(0xFF19_76D2),
+        };
+        let json = serde_json::to_string(&msg).unwrap();
+        assert!(json.contains(&format!("\"color\":{}", 0xFF19_76D2u32)));
+        assert_eq!(
+            serde_json::from_str::<MulticastMessageV2>(&json)
+                .unwrap()
+                .color,
+            Some(0xFF19_76D2)
+        );
+
+        msg.color = None;
+        let json = serde_json::to_string(&msg).unwrap();
+        assert!(!json.contains("\"color\""));
     }
 
     #[test]
@@ -187,6 +221,7 @@ mod tests {
         assert_eq!(msg.port, 53317);
         assert_eq!(msg.protocol, ProtocolType::Https);
         assert!(msg.download);
+        assert_eq!(msg.color, None);
     }
 
     #[test]

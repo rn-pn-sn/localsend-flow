@@ -44,7 +44,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1374796560;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -500000909;
 
 // Section: executor
 
@@ -942,6 +942,58 @@ fn wire__crate__api__discovery__RsDiscovery_set_answer_announcements_impl(
         },
     )
 }
+fn wire__crate__api__discovery__RsDiscovery_set_color_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RsDiscovery_set_color",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RsDiscovery>,
+            >>::sse_decode(&mut deserializer);
+            let api_color = <Option<u32>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Result::<_, ()>::Ok({
+                        crate::api::discovery::RsDiscovery::set_color(&*api_that_guard, api_color);
+                    })?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__discovery__RsDiscovery_stop_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1830,6 +1882,68 @@ fn wire__crate__api__server__RsHttpServer_respond_prepare_upload_impl(
                             api_accepted_file_ids,
                         )
                         .await?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__server__RsHttpServer_set_color_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RsHttpServer_set_color",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RsHttpServer>,
+            >>::sse_decode(&mut deserializer);
+            let api_color = <Option<u32>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = Result::<_, ()>::Ok({
+                            crate::api::server::RsHttpServer::set_color(
+                                &*api_that_guard,
+                                api_color,
+                            )
+                            .await;
+                        })?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -3298,6 +3412,7 @@ fn wire__crate__api__discovery__start_discovery_impl(
             let api_fingerprint = <String>::sse_decode(&mut deserializer);
             let api_protocol = <crate::api::model::ProtocolType>::sse_decode(&mut deserializer);
             let api_download = <bool>::sse_decode(&mut deserializer);
+            let api_color = <Option<u32>>::sse_decode(&mut deserializer);
             let api_cert_pem = <String>::sse_decode(&mut deserializer);
             let api_private_key_pem = <String>::sse_decode(&mut deserializer);
             let api_timeout_ms = <u64>::sse_decode(&mut deserializer);
@@ -3317,6 +3432,7 @@ fn wire__crate__api__discovery__start_discovery_impl(
                             api_fingerprint,
                             api_protocol,
                             api_download,
+                            api_color,
                             api_cert_pem,
                             api_private_key_pem,
                             api_timeout_ms,
@@ -3360,6 +3476,7 @@ fn wire__crate__api__server__start_server_impl(
             let api_device_type =
                 <Option<crate::api::model::DeviceType>>::sse_decode(&mut deserializer);
             let api_fingerprint = <String>::sse_decode(&mut deserializer);
+            let api_color = <Option<u32>>::sse_decode(&mut deserializer);
             let api_pin = <Option<String>>::sse_decode(&mut deserializer);
             let api_verify_checksums = <bool>::sse_decode(&mut deserializer);
             let api_web = <crate::api::server::WebParams>::sse_decode(&mut deserializer);
@@ -3376,6 +3493,7 @@ fn wire__crate__api__server__start_server_impl(
                             api_device_model,
                             api_device_type,
                             api_fingerprint,
+                            api_color,
                             api_pin,
                             api_verify_checksums,
                             api_web,
@@ -3494,6 +3612,7 @@ const _: fn() = || {
         let _: u16 = RegisterDto.port;
         let _: crate::api::model::ProtocolType = RegisterDto.protocol;
         let _: bool = RegisterDto.has_web_interface;
+        let _: Option<u32> = RegisterDto.color;
     }
     {
         let RegisterDtoV2 = None::<crate::api::server::RegisterDtoV2>.unwrap();
@@ -3505,6 +3624,7 @@ const _: fn() = || {
         let _: u16 = RegisterDtoV2.port;
         let _: crate::api::model::ProtocolType = RegisterDtoV2.protocol;
         let _: bool = RegisterDtoV2.download;
+        let _: Option<u32> = RegisterDtoV2.color;
     }
     {
         let RegisterResponseDto = None::<crate::api::model::RegisterResponseDto>.unwrap();
@@ -3514,6 +3634,7 @@ const _: fn() = || {
         let _: Option<crate::api::model::DeviceType> = RegisterResponseDto.device_type;
         let _: String = RegisterResponseDto.token;
         let _: bool = RegisterResponseDto.has_web_interface;
+        let _: Option<u32> = RegisterResponseDto.color;
     }
     {
         let RTCFileError = None::<crate::api::webrtc::RTCFileError>.unwrap();
@@ -4580,6 +4701,7 @@ impl SseDecode for crate::api::model::RegisterDto {
         let mut var_port = <u16>::sse_decode(deserializer);
         let mut var_protocol = <crate::api::model::ProtocolType>::sse_decode(deserializer);
         let mut var_hasWebInterface = <bool>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
         return crate::api::model::RegisterDto {
             alias: var_alias,
             version: var_version,
@@ -4589,6 +4711,7 @@ impl SseDecode for crate::api::model::RegisterDto {
             port: var_port,
             protocol: var_protocol,
             has_web_interface: var_hasWebInterface,
+            color: var_color,
         };
     }
 }
@@ -4604,6 +4727,7 @@ impl SseDecode for crate::api::server::RegisterDtoV2 {
         let mut var_port = <u16>::sse_decode(deserializer);
         let mut var_protocol = <crate::api::model::ProtocolType>::sse_decode(deserializer);
         let mut var_download = <bool>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
         return crate::api::server::RegisterDtoV2 {
             alias: var_alias,
             version: var_version,
@@ -4613,6 +4737,7 @@ impl SseDecode for crate::api::server::RegisterDtoV2 {
             port: var_port,
             protocol: var_protocol,
             download: var_download,
+            color: var_color,
         };
     }
 }
@@ -4626,6 +4751,7 @@ impl SseDecode for crate::api::model::RegisterResponseDto {
         let mut var_deviceType = <Option<crate::api::model::DeviceType>>::sse_decode(deserializer);
         let mut var_token = <String>::sse_decode(deserializer);
         let mut var_hasWebInterface = <bool>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
         return crate::api::model::RegisterResponseDto {
             alias: var_alias,
             version: var_version,
@@ -4633,6 +4759,7 @@ impl SseDecode for crate::api::model::RegisterResponseDto {
             device_type: var_deviceType,
             token: var_token,
             has_web_interface: var_hasWebInterface,
+            color: var_color,
         };
     }
 }
@@ -4730,6 +4857,7 @@ impl SseDecode for crate::api::discovery::RsDiscoveredDevice {
         let mut var_port = <u16>::sse_decode(deserializer);
         let mut var_protocol = <crate::api::model::ProtocolType>::sse_decode(deserializer);
         let mut var_download = <bool>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
         return crate::api::discovery::RsDiscoveredDevice {
             alias: var_alias,
             version: var_version,
@@ -4740,6 +4868,7 @@ impl SseDecode for crate::api::discovery::RsDiscoveredDevice {
             port: var_port,
             protocol: var_protocol,
             download: var_download,
+            color: var_color,
         };
     }
 }
@@ -4968,6 +5097,7 @@ impl SseDecode for crate::api::discovery::RsStoredDevice {
         let mut var_deviceType = <Option<crate::api::model::DeviceType>>::sse_decode(deserializer);
         let mut var_fingerprint = <String>::sse_decode(deserializer);
         let mut var_download = <bool>::sse_decode(deserializer);
+        let mut var_color = <Option<u32>>::sse_decode(deserializer);
         let mut var_channels =
             <Vec<crate::api::discovery::RsStoredChannel>>::sse_decode(deserializer);
         return crate::api::discovery::RsStoredDevice {
@@ -4977,6 +5107,7 @@ impl SseDecode for crate::api::discovery::RsStoredDevice {
             device_type: var_deviceType,
             fingerprint: var_fingerprint,
             download: var_download,
+            color: var_color,
             channels: var_channels,
         };
     }
@@ -5380,170 +5511,179 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__discovery__RsDiscovery_stop_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__http__RsHttpClient_cancel_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__http__RsHttpClient_prepare_upload_impl(
+        16 => wire__crate__api__discovery__RsDiscovery_set_color_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__http__RsHttpClient_register_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__http__RsHttpClient_upload_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__server__RsHttpServer_cancel_session_impl(
+        17 => wire__crate__api__discovery__RsDiscovery_stop_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__http__RsHttpClient_cancel_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__http__RsHttpClient_prepare_upload_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__server__RsHttpServer_fail_file_download_impl(
+        20 => wire__crate__api__http__RsHttpClient_register_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__http__RsHttpClient_upload_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__server__RsHttpServer_cancel_session_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__server__RsHttpServer_fail_file_upload_impl(
+        23 => wire__crate__api__server__RsHttpServer_fail_file_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__server__RsHttpServer_listen_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__server__RsHttpServer_respond_file_download_impl(
+        24 => wire__crate__api__server__RsHttpServer_fail_file_upload_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__server__RsHttpServer_respond_file_upload_impl(
+        25 => wire__crate__api__server__RsHttpServer_listen_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__server__RsHttpServer_respond_file_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__server__RsHttpServer_respond_prepare_download_impl(
+        27 => wire__crate__api__server__RsHttpServer_respond_file_upload_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__server__RsHttpServer_respond_prepare_upload_impl(
+        28 => wire__crate__api__server__RsHttpServer_respond_prepare_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__server__RsHttpServer_stop_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__webrtc__RtcFileReceiver_get_file_id_impl(
+        29 => wire__crate__api__server__RsHttpServer_respond_prepare_upload_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__webrtc__RtcFileReceiver_receive_impl(
+        30 => {
+            wire__crate__api__server__RsHttpServer_set_color_impl(port, ptr, rust_vec_len, data_len)
+        }
+        31 => wire__crate__api__server__RsHttpServer_stop_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__webrtc__RtcFileReceiver_get_file_id_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__webrtc__RtcFileSender_send_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__webrtc__RtcReceiveController_decline_impl(
+        33 => wire__crate__api__webrtc__RtcFileReceiver_receive_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__webrtc__RtcReceiveController_listen_error_impl(
+        34 => wire__crate__api__webrtc__RtcFileSender_send_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__webrtc__RtcReceiveController_decline_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__webrtc__RtcReceiveController_listen_files_impl(
+        36 => wire__crate__api__webrtc__RtcReceiveController_listen_error_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__webrtc__RtcReceiveController_listen_receiving_impl(
+        37 => wire__crate__api__webrtc__RtcReceiveController_listen_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__webrtc__RtcReceiveController_listen_status_impl(
+        38 => wire__crate__api__webrtc__RtcReceiveController_listen_receiving_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__webrtc__RtcReceiveController_send_file_status_impl(
+        39 => wire__crate__api__webrtc__RtcReceiveController_listen_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__webrtc__RtcReceiveController_send_pin_impl(
+        40 => wire__crate__api__webrtc__RtcReceiveController_send_file_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__webrtc__RtcReceiveController_send_selection_impl(
+        41 => wire__crate__api__webrtc__RtcReceiveController_send_pin_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__webrtc__RtcSendController_listen_error_impl(
+        42 => wire__crate__api__webrtc__RtcReceiveController_send_selection_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__webrtc__RtcSendController_listen_selected_files_impl(
+        43 => wire__crate__api__webrtc__RtcSendController_listen_error_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__webrtc__RtcSendController_listen_status_impl(
+        44 => wire__crate__api__webrtc__RtcSendController_listen_selected_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__webrtc__RtcSendController_send_file_impl(
+        45 => wire__crate__api__webrtc__RtcSendController_listen_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__webrtc__RtcSendController_send_pin_impl(
+        46 => wire__crate__api__webrtc__RtcSendController_send_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__webrtc__connect_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__stream__create_stream_impl(port, ptr, rust_vec_len, data_len),
-        50 => {
+        47 => wire__crate__api__webrtc__RtcSendController_send_pin_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        48 => wire__crate__api__webrtc__connect_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__stream__create_stream_impl(port, ptr, rust_vec_len, data_len),
+        52 => {
             wire__crate__api__logging__enable_debug_logging_impl(port, ptr, rust_vec_len, data_len)
         }
-        51 => wire__crate__api__crypto__generate_key_pair_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__crypto__generate_security_context_impl(
+        53 => wire__crate__api__crypto__generate_key_pair_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__crypto__generate_security_context_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__crypto__hash_file_impl(port, ptr, rust_vec_len, data_len),
-        55 => {
+        55 => wire__crate__api__crypto__hash_file_impl(port, ptr, rust_vec_len, data_len),
+        57 => {
             wire__crate__api__metadata__read_file_metadata_impl(port, ptr, rust_vec_len, data_len)
         }
-        57 => wire__crate__api__discovery__start_discovery_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__server__start_server_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__crypto__verify_cert_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__discovery__start_discovery_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__server__start_server_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__crypto__verify_cert_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5558,10 +5698,10 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         2 => wire__crate__api__stream__Dart2RustStreamSink_close_impl(ptr, rust_vec_len, data_len),
         6 => wire__crate__api__cancel__RsCancellationToken_cancel_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__cancel__create_cancellation_token_impl(ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__http__create_client_impl(ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__filename__is_valid_file_name_impl(ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__filename__sanitize_file_name_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__cancel__create_cancellation_token_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__http__create_client_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__filename__is_valid_file_name_impl(ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__filename__sanitize_file_name_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6072,6 +6212,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::model::RegisterDto
             self.0.port.into_into_dart().into_dart(),
             self.0.protocol.into_into_dart().into_dart(),
             self.0.has_web_interface.into_into_dart().into_dart(),
+            self.0.color.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6099,6 +6240,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::server::RegisterDt
             self.0.port.into_into_dart().into_dart(),
             self.0.protocol.into_into_dart().into_dart(),
             self.0.download.into_into_dart().into_dart(),
+            self.0.color.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6124,6 +6266,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::model::RegisterRes
             self.0.device_type.into_into_dart().into_dart(),
             self.0.token.into_into_dart().into_dart(),
             self.0.has_web_interface.into_into_dart().into_dart(),
+            self.0.color.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6253,6 +6396,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::discovery::RsDiscoveredDevice
             self.port.into_into_dart().into_dart(),
             self.protocol.into_into_dart().into_dart(),
             self.download.into_into_dart().into_dart(),
+            self.color.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6519,6 +6663,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::discovery::RsStoredDevice {
             self.device_type.into_into_dart().into_dart(),
             self.fingerprint.into_into_dart().into_dart(),
             self.download.into_into_dart().into_dart(),
+            self.color.into_into_dart().into_dart(),
             self.channels.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -7672,6 +7817,7 @@ impl SseEncode for crate::api::model::RegisterDto {
         <u16>::sse_encode(self.port, serializer);
         <crate::api::model::ProtocolType>::sse_encode(self.protocol, serializer);
         <bool>::sse_encode(self.has_web_interface, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
     }
 }
 
@@ -7686,6 +7832,7 @@ impl SseEncode for crate::api::server::RegisterDtoV2 {
         <u16>::sse_encode(self.port, serializer);
         <crate::api::model::ProtocolType>::sse_encode(self.protocol, serializer);
         <bool>::sse_encode(self.download, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
     }
 }
 
@@ -7698,6 +7845,7 @@ impl SseEncode for crate::api::model::RegisterResponseDto {
         <Option<crate::api::model::DeviceType>>::sse_encode(self.device_type, serializer);
         <String>::sse_encode(self.token, serializer);
         <bool>::sse_encode(self.has_web_interface, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
     }
 }
 
@@ -7767,6 +7915,7 @@ impl SseEncode for crate::api::discovery::RsDiscoveredDevice {
         <u16>::sse_encode(self.port, serializer);
         <crate::api::model::ProtocolType>::sse_encode(self.protocol, serializer);
         <bool>::sse_encode(self.download, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
     }
 }
 
@@ -7966,6 +8115,7 @@ impl SseEncode for crate::api::discovery::RsStoredDevice {
         <Option<crate::api::model::DeviceType>>::sse_encode(self.device_type, serializer);
         <String>::sse_encode(self.fingerprint, serializer);
         <bool>::sse_encode(self.download, serializer);
+        <Option<u32>>::sse_encode(self.color, serializer);
         <Vec<crate::api::discovery::RsStoredChannel>>::sse_encode(self.channels, serializer);
     }
 }

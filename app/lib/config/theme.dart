@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:localsend_app/flow/font/flow_font.dart';
+import 'package:localsend_app/flow/theme/local_flow_theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
@@ -10,9 +12,18 @@ import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
 
-ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
+ThemeData getTheme(
+  ColorMode colorMode,
+  Color customColor,
+  Brightness brightness,
+  DynamicColors? dynamicColors, {
+  required bool isTv,
+  String? flowFontFamily,
+}) {
   final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
-  return isTv ? _withFocusRing(theme) : theme;
+  // [FLOW] Chosen system font. The locale font stays as the fallback.
+  final withFont = applyFlowFont(theme, flowFontFamily);
+  return isTv ? _withFocusRing(withFont) : withFont;
 }
 
 ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
@@ -50,7 +61,7 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
     fontFamily = null;
   }
 
-  return ThemeData(
+  final theme = ThemeData(
     colorScheme: colorScheme,
     useMaterial3: true,
     // same density on all platforms so desktop matches mobile (defaults to compact on desktop)
@@ -80,6 +91,17 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       ),
     ),
     fontFamily: fontFamily,
+  );
+  if (colorMode != ColorMode.localflow) {
+    return theme;
+  }
+  // [FLOW] The grid shows through a transparent scaffold. The page blurs behind a dialog.
+  return theme.copyWith(
+    scaffoldBackgroundColor: Colors.transparent,
+    extensions: [
+      ...theme.extensions.values,
+      const LocalFlowChrome(),
+    ],
   );
 }
 
@@ -125,6 +147,10 @@ extension ThemeDataExt on ThemeData {
 
 extension ColorSchemeExt on ColorScheme {
   Color get warning {
+    // [FLOW] LocalFlow keeps a single chromatic color. Other schemes stay orange.
+    if (primary == localFlowAccent) {
+      return onSurface;
+    }
     return Colors.orange;
   }
 
@@ -175,6 +201,8 @@ ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
     ColorMode.localsend => null,
+    // [FLOW] Near-black, tight neutral grays, #800000 accent. LocalSend stays the teal scheme above.
+    ColorMode.localflow => localFlowColorScheme(brightness),
     ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
       surface: Colors.black,
     ),

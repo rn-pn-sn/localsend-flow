@@ -109,6 +109,25 @@ class IsolateSyncServerStateAction extends ReduxAction<IsolateController, Parent
   }
 }
 
+/// [FLOW] Publishes the device color announced to peers. Null clears it.
+class IsolateSyncDeviceColorAction extends ReduxAction<IsolateController, ParentIsolateState> {
+  final int? deviceColor;
+
+  IsolateSyncDeviceColorAction(this.deviceColor);
+
+  @override
+  ParentIsolateState reduce() {
+    dispatch(
+      _PublishSyncStateAction(
+        syncState: state.syncState.copyWith(
+          deviceColor: deviceColor,
+        ),
+      ),
+    );
+    return state;
+  }
+}
+
 /// Publishes the new [SyncState] to all child isolates.
 class _PublishSyncStateAction extends ReduxAction<IsolateController, ParentIsolateState> {
   final SyncState syncState;

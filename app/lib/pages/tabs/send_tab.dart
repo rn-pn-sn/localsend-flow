@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/favorites/favorite_color.dart';
+import 'package:localsend_app/flow/theme/local_flow_theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/pages/device_details_page.dart';
@@ -214,20 +216,24 @@ class SendTab extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
                 child: Hero(
                   tag: 'device-${device.ip}',
-                  child: vm.sendMode == SendMode.multiple
-                      ? _MultiSendDeviceListTile(
-                          device: device,
-                          isFavorite: favoriteEntry != null,
-                          nameOverride: favoriteEntry?.alias,
-                          vm: vm,
-                        )
-                      : DeviceListTile(
-                          device: device,
-                          isFavorite: favoriteEntry != null,
-                          nameOverride: favoriteEntry?.alias,
-                          onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
-                          onTap: () async => await vm.onTapDevice(context, device),
-                        ),
+                  // [FLOW] Favorite color wins over the color this device announced.
+                  child: FavoriteColorHighlight(
+                    color: deviceHighlightColor(announced: device.color, favorite: favoriteEntry?.color),
+                    child: vm.sendMode == SendMode.multiple
+                        ? _MultiSendDeviceListTile(
+                            device: device,
+                            isFavorite: favoriteEntry != null,
+                            nameOverride: favoriteEntry?.alias,
+                            vm: vm,
+                          )
+                        : DeviceListTile(
+                            device: device,
+                            isFavorite: favoriteEntry != null,
+                            nameOverride: favoriteEntry?.alias,
+                            onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
+                            onTap: () async => await vm.onTapDevice(context, device),
+                          ),
+                  ),
                 ),
               );
             }),
@@ -300,7 +306,8 @@ class _CircularPopupButton<T> extends StatelessWidget {
           type: MaterialType.transparency,
           child: DividerTheme(
             data: DividerThemeData(
-              color: Theme.of(context).brightness == Brightness.light ? Colors.teal.shade100 : Colors.grey.shade700,
+              // [FLOW] LocalFlow is always dark, so this divider is grey. LocalSend light menus stay teal.shade100.
+              color: popupMenuDividerColor(Theme.of(context)),
             ),
             child: PopupMenuButton(
               offset: const Offset(0, 40),

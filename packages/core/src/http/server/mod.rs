@@ -132,6 +132,10 @@ impl AppState {
 pub struct ServerHandle {
     v2: Option<Arc<V2State>>,
 
+    /// This device's identity, including the highlight color peers read from
+    /// the register response. Updated without restarting the listeners.
+    info: Arc<Mutex<ClientInfo>>,
+
     /// The port the listeners are bound to.
     port: u16,
 
@@ -149,6 +153,12 @@ impl ServerHandle {
     /// started with port 0, where the OS picks the port.
     pub fn port(&self) -> u16 {
         self.port
+    }
+
+    /// [FLOW] Replaces the highlight color returned by register. Does not restart
+    /// the listeners or the active transfer.
+    pub async fn set_color(&self, color: Option<u32>) {
+        self.info.lock().await.color = color;
     }
 
     /// The socket addresses this server can be reached at: every address of
@@ -292,6 +302,7 @@ pub async fn start_with_port(
 
     Ok(ServerHandle {
         v2: state.v2.clone(),
+        info,
         port: bound_port,
         ipv6_bound,
         task: Mutex::new(Some(task)),

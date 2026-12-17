@@ -27,6 +27,7 @@ async fn start_test_server() -> (u16, oneshot::Sender<()>) {
             device_model: None,
             device_type: None,
             token: "server-fingerprint".to_string(),
+            color: None, // [FLOW]
         },
         None,
         None,

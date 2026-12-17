@@ -54,7 +54,7 @@ static const guint kRenderCheckSeconds = 3;
 
 // Returns the directory next to the executable in portable mode (settings.json
 // next to the executable, see shared_preferences_portable.dart), otherwise the
-// app's data directory (~/.local/share/org.localsend.localsend_app).
+// app's data directory (~/.local/share/org.localsend.localsend_flow). [FLOW]
 static gchar* get_state_dir() {
   g_autofree gchar* exe = g_file_read_link("/proc/self/exe", nullptr);
   if (exe != nullptr) {
@@ -282,11 +282,11 @@ static void my_application_activate(GApplication* application) {
   if (GTK_CSD && strcmp(GTK_CSD, "1") == 0) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "LocalSend");
+    gtk_header_bar_set_title(header_bar, "LocalFlow"); // [FLOW]
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "LocalSend");
+    gtk_window_set_title(window, "LocalFlow"); // [FLOW]
   }
 
   gtk_window_set_default_size(window, 400, 500);
@@ -314,7 +314,7 @@ static void my_application_activate(GApplication* application) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   g_autoptr(FlMethodChannel) platform_channel = fl_method_channel_new(
       fl_engine_get_binary_messenger(fl_view_get_engine(view)),
-      "org.localsend.localsend_app/platform", FL_METHOD_CODEC(codec));
+      "org.localsend.localsend_flow/platform", FL_METHOD_CODEC(codec)); // [FLOW]
 #ifdef GDK_WINDOWING_WAYLAND
   self->is_wayland = GDK_IS_WAYLAND_DISPLAY(
       gtk_widget_get_display(GTK_WIDGET(window)));
@@ -382,7 +382,7 @@ MyApplication* my_application_new() {
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
   // Use a readable application name for the system tray.
-  g_set_application_name("LocalSend");
+  g_set_application_name("LocalFlow"); // [FLOW]
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID,

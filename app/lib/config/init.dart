@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:localsend_app/config/refena.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/favorites/flow_action_icon_cache.dart';
+import 'package:localsend_app/flow/font/system_font_families.dart';
 import 'package:localsend_app/gen/assets.gen.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
@@ -70,6 +72,11 @@ Future<RefenaContainer> preInit(List<String> args) async {
     WidgetsFlutterBinding.ensureInitialized();
   }
 
+  // [FLOW] OEM font files that fonts.xml never names, before the first frame.
+  if (checkPlatform([TargetPlatform.android])) {
+    await loadSystemFontFamilies();
+  }
+
   initLogger(args.contains('-v') || args.contains('--verbose') ? Level.ALL : Level.INFO);
 
   if (checkPlatform([TargetPlatform.linux])) {
@@ -97,6 +104,9 @@ Future<RefenaContainer> preInit(List<String> args) async {
   final persistenceService = await PersistenceService.initialize(
     supportsDynamicColors: dynamicColors != null,
   );
+
+  // [FLOW] Icons for flow actions, before the first frame.
+  await loadFlowActionIcons(persistenceService.getFavorites());
 
   if (persistenceService.isFirstAppStart && !persistenceService.isPortableMode()) {
     await enableContextMenu();
@@ -190,6 +200,8 @@ Future<RefenaContainer> preInit(List<String> args) async {
             discoveryTimeout: settings.discoveryTimeout,
             serverRunning: true,
             download: false,
+            // [FLOW] Color announced to peers. Null means no color.
+            deviceColor: persistenceService.getFlowDeviceColor(),
           ),
         ),
       );

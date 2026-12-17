@@ -155,6 +155,9 @@ class Device with DeviceMappable {
   final DeviceType deviceType;
   final bool download;
 
+  /// [FLOW] ARGB color announced by this device. Null when the peer sent none.
+  final int? color;
+
   /// Every channel the device was observed on, best first.
   final List<DeviceChannel> channels;
 
@@ -179,6 +182,7 @@ class Device with DeviceMappable {
     required this.deviceModel,
     required this.deviceType,
     required this.download,
+    this.color,
     required this.channels,
   });
 

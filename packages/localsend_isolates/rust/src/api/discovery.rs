@@ -40,6 +40,9 @@ pub struct RsDiscoveredDevice {
 
     /// Whether the device's download API is active.
     pub download: bool,
+
+    /// [FLOW] Highlight color (ARGB) claimed by the device. Absent when it sent none.
+    pub color: Option<u32>,
 }
 
 /// The address of a device's HTTP server.
@@ -108,6 +111,9 @@ pub struct RsStoredDevice {
 
     /// Whether the device's download API is active.
     pub download: bool,
+
+    /// [FLOW] Highlight color (ARGB) last claimed by the device. Absent when it sent none.
+    pub color: Option<u32>,
 
     /// Every address the device was observed on, in the order to dial them
     /// (reachable before untested before failed, then global IPv6 before IPv4
@@ -243,6 +249,8 @@ pub async fn start_discovery(
     fingerprint: String,
     protocol: ProtocolType,
     download: bool,
+    // [FLOW] Highlight color announced by this device. Absent when unset.
+    color: Option<u32>,
     cert_pem: String,
     private_key_pem: String,
     timeout_ms: u64,
@@ -280,6 +288,7 @@ pub async fn start_discovery(
                 port,
                 protocol,
                 download,
+                color: localsend::multicast::AnnouncedColor::new(color),
             },
             identity: DeviceIdentity {
                 cert_pem,
@@ -397,6 +406,12 @@ impl RsDiscovery {
         self.instance.handle.announce().await;
     }
 
+    /// [FLOW] Replaces the highlight color sent in announcements and outgoing
+    /// register requests. Does not restart discovery.
+    pub fn set_color(&self, color: Option<u32>) {
+        self.instance.handle.set_color(color);
+    }
+
     /// Sets whether announcements of other devices are answered with a
     /// register request (the answer is what makes the announcing device enter
     /// the store). On by default.
@@ -500,6 +515,7 @@ impl RsDiscovery {
                     protocol: device.protocol,
                 }),
                 download: device.download,
+                color: device.color,
             })
             .await;
     }
@@ -637,6 +653,7 @@ fn rs_stored_device(stored: StatefulDevice) -> RsStoredDevice {
         device_type: device.device_type,
         fingerprint: device.fingerprint,
         download: device.download,
+        color: device.color,
         channels,
     }
 }

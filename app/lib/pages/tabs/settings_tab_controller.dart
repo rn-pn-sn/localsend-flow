@@ -98,6 +98,9 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
         if (colorMode == ColorMode.oled) {
           await _settingsService.setTheme(ThemeMode.dark);
           await updateSystemOverlayStyleWithBrightness(Brightness.dark);
+        } else if (colorMode == ColorMode.localflow) {
+          // [FLOW] LocalFlow stays dark, same as OLED.
+          await updateSystemOverlayStyleWithBrightness(Brightness.dark);
         }
       },
       onTapLanguage: (context) async {

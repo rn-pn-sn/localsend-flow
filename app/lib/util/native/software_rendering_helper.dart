@@ -5,7 +5,7 @@ import 'package:logging/logging.dart';
 final _logger = Logger('SoftwareRenderingHelper');
 
 /// Implemented in linux/my_application.cc.
-const _platformChannel = MethodChannel('org.localsend.localsend_app/platform');
+const _platformChannel = MethodChannel('org.localsend.localsend_flow/platform'); // [FLOW]
 
 /// Whether the next launch uses Flutter's software renderer (Linux only).
 Future<bool> isSoftwareRenderingEnabled() async {

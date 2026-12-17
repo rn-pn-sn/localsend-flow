@@ -218,6 +218,7 @@ pub(crate) async fn register(
             device_type: info.device_type,
             fingerprint: info.token,
             download,
+            color: info.color, // [FLOW]
         },
     })
 }

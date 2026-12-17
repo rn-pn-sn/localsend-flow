@@ -311,6 +311,7 @@ mod tests {
                 port: 53317,
                 protocol: ProtocolType::Https,
                 has_web_interface: false,
+                color: None, // [FLOW]
             },
             files: Default::default(),
         };

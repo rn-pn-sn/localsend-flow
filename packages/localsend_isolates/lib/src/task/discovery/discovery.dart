@@ -59,6 +59,16 @@ class DiscoveryService {
       if (event.prev.serverRunning != event.next.serverRunning) {
         unawaited(_discovery?.setAnswerAnnouncements(answer: event.next.serverRunning));
       }
+      // [FLOW] A new color is announced without restarting discovery.
+      if (event.prev.deviceColor != event.next.deviceColor) {
+        final discovery = _discovery;
+        if (discovery != null) {
+          unawaited(() async {
+            await discovery.setColor(color: event.next.deviceColor);
+            await discovery.announce();
+          }());
+        }
+      }
     });
 
     while (true) {
@@ -78,6 +88,7 @@ class DiscoveryService {
           fingerprint: syncState.securityContext.certificateHash,
           protocol: syncState.protocol.toRust(),
           download: syncState.download,
+          color: syncState.deviceColor,
           certPem: syncState.securityContext.certificate,
           privateKeyPem: syncState.securityContext.privateKey,
           timeoutMs: BigInt.from(syncState.discoveryTimeout),
@@ -100,6 +111,12 @@ class DiscoveryService {
       }
 
       _discovery = discovery;
+
+      // [FLOW] The color may have changed while discovery was starting.
+      final latestColor = _ref.read(syncProvider).deviceColor;
+      if (latestColor != syncState.deviceColor) {
+        await discovery.setColor(color: latestColor);
+      }
 
       // Tell everyone in the network that I am online.
       unawaited(discovery.announce());

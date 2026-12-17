@@ -4,7 +4,7 @@ import 'package:logging/logging.dart';
 
 part 'android_channel.mapper.dart';
 
-const _methodChannel = MethodChannel('org.localsend.localsend_app/localsend');
+const _methodChannel = MethodChannel('org.localsend.localsend_flow/localsend');
 final _logger = Logger('AndroidSaf');
 
 /// From Android 10 and above, we need to use the Storage Access Framework (SAF) to access files due to the scoped storage.
@@ -81,6 +81,15 @@ Future<void> flushPendingShareIntentsAndroid() async {
   } catch (e) {
     _logger.warning('Could not flush pending share intents', e);
   }
+}
+
+/// [FLOW] True when [name] is already a file or folder inside this SAF directory.
+Future<bool> contentChildExists({required String parentUri, required String name}) async {
+  return await _methodChannel.invokeMethod<bool>('childExists', {
+        'parentUri': parentUri,
+        'name': name,
+      }) ??
+      false;
 }
 
 Future<void> openGallery() async {

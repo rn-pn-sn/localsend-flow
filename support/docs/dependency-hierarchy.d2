@@ -1,7 +1,14 @@
+# [FLOW] Fork diagram. On a merge, keep the flow node and the LocalFlow grid.
 # Render with:
-# d2 --theme 4 --dark-theme 200 --layout elk --pad 32 support/docs/dependency-hierarchy.d2 support/docs/dependency-hierarchy.svg
+# d2 --theme 201 --layout elk --pad 32 support/docs/dependency-hierarchy.d2 support/docs/dependency-hierarchy.svg
+# Theme 201 is only a dark base. The committed SVG then uses the LocalFlow
+# background (#121212) and a faint 32px grid. See support/docs/README.md.
 
 direction: down
+
+style: {
+  fill: "#121212"
+}
 
 classes: {
   card: {
@@ -9,76 +16,138 @@ classes: {
   }
 }
 
-consumers: "" {
-  direction: right
+# Crimson reads on the near-black background. Theme 201 would draw these blue.
+(* -> *)[*]: {
+  style.stroke: "#C43535"
+}
+
+app: "App" {
+  grid-columns: 2
   style: {
+    fill: "#1A1A1A"
+    stroke: "#454545"
     border-radius: 16
-    stroke-dash: 4
+    font-color: "#E6E6E6"
   }
 
-  app: ||md
+  flow: ||md
     <table>
       <tr>
-        <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">App</h6></td>
-        <td align="right" style="white-space:nowrap">Dart/Flutter</td>
+        <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">flow</h6></td>
+        <td align="right" style="white-space:nowrap">Dart</td>
       </tr>
       <tr>
-        <td colspan="2">/app/</td>
+        <td colspan="2">/app/lib/flow/</td>
       </tr>
       <tr>
-        <td colspan="2">Cross-platform App</td>
+        <td colspan="2">Fork UI and logic</td>
       </tr>
     </table>
   || {
     class: card
   }
 
-  cli: ||md
+  shell: ||md
     <table>
       <tr>
-        <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">CLI</h6></td>
-        <td align="right" style="white-space:nowrap">Rust</td>
+        <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">app</h6></td>
+        <td align="right" style="white-space:nowrap">Dart</td>
       </tr>
       <tr>
-        <td colspan="2">/cli/</td>
+        <td colspan="2">/app/lib/</td>
       </tr>
       <tr>
-        <td colspan="2">Command line interface</td>
+        <td colspan="2">LocalSend app, hooks into flow</td>
       </tr>
     </table>
   || {
     class: card
   }
 
-  server: ||md
-    <table>
-      <tr>
-        <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">Server</h6></td>
-        <td align="right" style="white-space:nowrap">Rust</td>
-      </tr>
-      <tr>
-        <td colspan="2">/server/</td>
-      </tr>
-      <tr>
-        <td colspan="2">WebRTC signaling server</td>
-      </tr>
-    </table>
-  || {
-    class: card
+  shell -> flow: {
+    style.stroke: "#C43535"
   }
+}
+
+cli: ||md
+  <table>
+    <tr>
+      <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">CLI</h6></td>
+      <td align="right" style="white-space:nowrap">Rust</td>
+    </tr>
+    <tr>
+      <td colspan="2">/cli/</td>
+    </tr>
+    <tr>
+      <td colspan="2">Command line interface</td>
+    </tr>
+  </table>
+|| {
+  class: card
+}
+
+server: ||md
+  <table>
+    <tr>
+      <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">Server</h6></td>
+      <td align="right" style="white-space:nowrap">Rust</td>
+    </tr>
+    <tr>
+      <td colspan="2">/server/</td>
+    </tr>
+    <tr>
+      <td colspan="2">WebRTC signaling server</td>
+    </tr>
+  </table>
+|| {
+  class: card
 }
 
 localsend_isolates: ||md
   <table>
     <tr>
-      <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">LocalSend Isolates</h6></td>
-      <td align="right" style="white-space:nowrap">Dart + Rust</td>
+      <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">localsend_isolates</h6></td>
+      <td align="right" style="white-space:nowrap">Dart</td>
     </tr>
     <tr>
       <td colspan="2">/packages/localsend_isolates/</td>
     </tr>
     <tr>
-      <td colspan="2">Background thread and Rust bindings</td>
+      <td colspan="2">Background isolates and Rust bindings</td>
+    </tr>
+  </table>
+|| {
+  class: card
+}
+
+typed_isolates: ||md
+  <table>
+    <tr>
+      <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">typed_isolates</h6></td>
+      <td align="right" style="white-space:nowrap">Dart</td>
+    </tr>
+    <tr>
+      <td colspan="2">/packages/typed_isolates/</td>
+    </tr>
+    <tr>
+      <td colspan="2">Typed isolate channels</td>
+    </tr>
+  </table>
+|| {
+  class: card
+}
+
+rust_lib_localsend_app: ||md
+  <table>
+    <tr>
+      <td style="width:100%"><h6 style="margin:0;font-size:1em;color:inherit">rust_lib_localsend_app</h6></td>
+      <td align="right" style="white-space:nowrap">Rust</td>
+    </tr>
+    <tr>
+      <td colspan="2">/packages/localsend_isolates/rust/</td>
+    </tr>
+    <tr>
+      <td colspan="2">Flutter plugin crate</td>
     </tr>
   </table>
 || {
@@ -95,22 +164,18 @@ core: ||md
       <td colspan="2">/packages/core/</td>
     </tr>
     <tr>
-      <td colspan="2">Library implementing the LocalSend protocol</td>
+      <td colspan="2">LocalSend protocol library</td>
     </tr>
   </table>
 || {
   class: card
 }
 
-core_hub: "" {
-  shape: circle
-  width: 1
-  height: 1
-  style.opacity: 0
+app.shell -> localsend_isolates: {
+  style.stroke: "#C43535"
 }
-
-consumers.app -> localsend_isolates
-consumers.cli -- core_hub
-consumers.server -- core_hub
-localsend_isolates -- core_hub
-core_hub -> core
+localsend_isolates -> typed_isolates
+localsend_isolates -> rust_lib_localsend_app
+rust_lib_localsend_app -> core
+cli -> core
+server -> core

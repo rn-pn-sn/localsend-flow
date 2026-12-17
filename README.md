@@ -1,25 +1,19 @@
-# LocalSend
+<!-- [FLOW] Fork readme. On a merge, keep this file. -->
 
-[![CI status][ci-badge]][ci-workflow]
-[![Packaging status][packaging-badge]][packaging-link]
+[Discord][discord] • [GitHub][github] • [GitHub LocalSend][github-localsend]
 
-[ci-badge]: https://github.com/localsend/localsend/actions/workflows/ci.yml/badge.svg
-[ci-workflow]: https://github.com/localsend/localsend/actions/workflows/ci.yml
-[packaging-badge]: https://repology.org/badge/tiny-repos/localsend.svg
-[packaging-link]: https://repology.org/project/localsend/versions
-
-[Homepage][homepage] • [Discord][discord] • [GitHub][github] • [Codeberg][codeberg]
+<img src="support/readme/localflow-home.png" alt="LocalFlow home screen">
 
 [English (Default)](README.md) • [中文](/support/readme/README_ZH.md)
 
-[homepage]: https://localsend.org
 [discord]: https://discord.gg/GSRWmQNP87
-[github]: https://github.com/localsend/localsend
-[codeberg]: https://codeberg.org/localsend/localsend
+[github]: https://github.com/rn-pn-sn/localsend-flow
+[github-localsend]: https://github.com/localsend/localsend
 
-LocalSend is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.
+## Navigation
 
 - [About](#about)
+- [Advantages](#advantages)
 - [Sponsors](#sponsors)
 - [Screenshots](#screenshots)
 - [Download](#download)
@@ -28,8 +22,6 @@ LocalSend is a free, open-source app that allows you to securely share files and
 - [Getting Started](#getting-started)
 - [Command Line Interface](#command-line-interface)
 - [Contributing](#contributing)
-  - [Translation](#translation)
-  - [Bug Fixes and Improvements](#bug-fixes-and-improvements)
 - [Troubleshooting](#troubleshooting)
 - [Building](#building)
   - [Android](#android)
@@ -40,52 +32,64 @@ LocalSend is a free, open-source app that allows you to securely share files and
 
 ## About
 
-LocalSend is a cross-platform app that enables secure communication between devices using a REST API and HTTPS encryption. Unlike other messaging apps that rely on external servers, LocalSend doesn't require an internet connection or third-party servers, making it a fast and reliable solution for local communication.
+LocalFlow is a specialized fork of LocalSend that offers a deeper level of control over file transfers. It is designed specifically to facilitate the management of a large number of devices and tasks.
+
+The application is available for Android, macOS, Windows, and Linux.
+
+On iOS it can be used, but that is not recommended: many core features are unavailable due to sandbox restrictions, so at the moment the LocalSend client is the one to use. A separate version for jailbroken devices will be developed in the future.
+
+## Advantages
+
+My idea paid off - this project significantly sped up my interaction 🚀
+
+- Set a color for this device and for favorite devices.
+- Favorite devices now have flows. Each flow lets you:
+  - choose a save folder
+  - choose a filter that picks this flow for Quick Save
+  - choose an action after the files are received (launch an app or open a file)
+  - reject duplicates (files with the same name)
+  - use up to 3 flows for now; let us know if you need more
+- A new LocalFlow color scheme.
+- Choose a font.
+- Other small interface changes.
+- The client is fully compatible with the original LocalSend client and is updated along with it whenever possible.
 
 ## Sponsors
 
-Supported by TestMu AI
-
-<a href="https://www.testmuai.com/?utm_medium=sponsor&utm_source=localsend" target="_blank">
-    <img src="https://localsend.org/img/sponsors/tesmu.svg" style="vertical-align: middle;" width="250" height="45" />
-</a>
+Sponsorship is discussed in Mixin (12346288521).
 
 ## Screenshots
 
-<img src="https://localsend.org/img/screenshot-iphone.webp" alt="iPhone screenshot" height="300"/> <img src="https://localsend.org/img/screenshot-pc.webp" alt="PC screenshot" height="300"/>
+<p align="center">
+  <img src="support/readme/screenshot-devices.png" alt="Nearby devices" width="200">
+  &nbsp;
+  <img src="support/readme/screenshot-favorites.png" alt="Favorites" width="200">
+  &nbsp;
+  <img src="support/readme/screenshot-flows.png" alt="Favorite color and flows" width="200">
+</p>
+<p align="center">
+  <img src="support/readme/screenshot-receive.png" alt="Incoming transfer from Thinger" width="200">
+  &nbsp;
+  <img src="support/readme/screenshot-receive-sg.png" alt="Incoming transfer from SG-One" width="200">
+</p>
 
 ## Download
 
-[![Packaging status](https://repology.org/badge/tiny-repos/localsend.svg)](https://repology.org/project/localsend/versions)
-
 It is recommended to download the app either from an app store or from a package manager because the app does not have an auto-update.
 
-| Windows                 | macOS                   | Linux              | Android        | iOS           | Fire OS    |
-|-------------------------|-------------------------|--------------------|----------------|---------------|------------|
-| [Winget][]              | [App Store][]           | [Flathub][]        | [Play Store][] | [App Store][] | [Amazon][] |
-| [Scoop][]               | [Homebrew][]            | [Nixpkgs][]        | [F-Droid][]    |               |            |
-| [Chocolatey][]          | [DMG Installer][latest] | [Snap][]           | [APK][latest]  |               |            |
-| [EXE Installer][latest] |                         | [AUR][]            |                |               |            |
-| [Portable ZIP][latest]  |                         | [TAR][latest]      |                |               |            |
-|                         |                         | [DEB][latest]      |                |               |            |
-|                         |                         | [AppImage][latest] |                |               |            |
+| Windows                    | macOS                      | Linux                 | Android           | iOS              | Fire OS       |
+|----------------------------|----------------------------|-----------------------|-------------------|------------------|---------------|
+| ~~Winget~~                 | ~~App Store~~              | ~~Flathub~~           | ~~Play Store~~    | ~~App Store~~    | ~~Amazon~~    |
+| ~~Scoop~~                  | ~~Homebrew~~               | ~~Nixpkgs~~           | ~~F-Droid~~       |                  |               |
+| ~~Chocolatey~~             | [DMG Installer][latest]    | ~~Snap~~              | [APK][latest]     |                  |               |
+| [EXE Installer][latest]    |                            | ~~AUR~~               |                   |                  |               |
+| [Portable ZIP][latest]     |                            | [TAR][latest]         |                   |                  |               |
+|                            |                            | [DEB][latest]         |                   |                  |               |
+|                            |                            | [AppImage][latest]    |                   |                  |               |
 
 Read more about [distribution channels][].
 
-[windows store]: https://www.microsoft.com/store/apps/9NCB4Z0TZ6RR
-[app store]: https://apps.apple.com/us/app/localsend/id1661733229
-[play store]: https://play.google.com/store/apps/details?id=org.localsend.localsend_app
-[f-droid]: https://f-droid.org/packages/org.localsend.localsend_app
-[amazon]: https://www.amazon.com/dp/B0BW6MP732
-[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LocalSend/LocalSend
-[scoop]: https://scoop.sh/#/apps?s=0&d=1&o=true&q=localsend&id=fb88113be361ca32c0dcac423cb4afdeda0b0c66
-[chocolatey]: https://community.chocolatey.org/packages/localsend
-[homebrew]: https://formulae.brew.sh/cask/localsend
-[flathub]: https://flathub.org/apps/details/org.localsend.localsend_app
-[nixpkgs]: https://search.nixos.org/packages?show=localsend
-[snap]: https://snapcraft.io/localsend
-[aur]: https://aur.archlinux.org/packages/localsend-bin
-[latest]: https://github.com/localsend/localsend/releases/latest
+[latest]: https://github.com/rn-pn-sn/localsend-flow/releases/latest
 [distribution channels]: https://github.com/localsend/localsend/blob/main/CONTRIBUTING.md#distribution
 
 **Compatibility**
@@ -93,7 +97,7 @@ Read more about [distribution channels][].
 | Platform | Minimum Version | Note                                                                                                                        |
 |----------|-----------------|-----------------------------------------------------------------------------------------------------------------------------|
 | Android  | 7.0             | The last version to support Android 5 and 6 is v1.17.0.                                                                     |
-| iOS      | 13.0            | The last version to support iOS 12 is v1.17.0. Sharing from other apps requires iOS 14 or later.                               |
+| iOS      | 13.0            | Using this fork is not recommended. Many core features are unavailable due to sandbox restrictions. Use [LocalSend](https://github.com/localsend/localsend) instead. |
 | macOS    | 11 Big Sur      | Use OpenCore Legacy Patcher 2.0.2 (See [#1005](https://github.com/localsend/localsend/issues/1005#issuecomment-2449899384)) |
 | Windows  | 10              | The last version to support Windows 7 is v1.15.4.   |
 | Linux    | N.A.            | Deps: Gnome: `xdg-desktop-portal` and `xdg-desktop-portal-gtk`, KDE: `xdg-desktop-portal` and `xdg-desktop-portal-kde`      |
@@ -159,7 +163,7 @@ To compile LocalSend from the source code, follow these steps:
 
 The LocalSend CLI is a terminal client built on LocalSend Protocol v2.
 
-Linux CLI archives on the [releases page](https://github.com/localsend/localsend/releases) are available for x86-64 and ARM64. Use the `-musl.tar.gz` archives for Alpine Linux (static musl binaries); the other Linux CLI archives use glibc.
+Linux CLI archives on the [releases page](https://github.com/rn-pn-sn/localsend-flow/releases) are available for x86-64 and ARM64. Use the `-musl.tar.gz` archives for Alpine Linux (static musl binaries); the other Linux CLI archives use glibc.
 
 On macOS and Linux, install the CLI with [Homebrew](https://brew.sh):
 
@@ -214,22 +218,11 @@ transfers file entries rather than directory entries.
 
 ## Contributing
 
-We welcome contributions from anyone interested in helping improve LocalSend. If you'd like to contribute, there are a few ways to get involved:
+The goal of LocalFlow is to make interaction between devices, and the tasks on those devices, as fast as possible. Any implementation is welcome when it serves that goal, including unusual ones.
 
-### Translation
+Commits are accepted only at the flow level, and they must follow [FORK.md](FORK.md). New UI and logic go in `app/lib/flow/`. A touch of the LocalSend app is only a short hook with a `// [FLOW]` comment.
 
-You can help translate LocalSend into other languages by forking this repository and opening a pull request.
-
-The translations are located in the [app/assets/i18n](https://github.com/localsend/localsend/tree/main/app/assets/i18n) directory. Edit the `_missing_translations_<locale>.json` or `<locale>.json` file to add or update translations.
-
-**_Take note:_ Fields decorated with `@` are not meant to be translated; they are not used in the app in any way, being merely informative text about the file or to give context to the translator.**
-
-### Bug Fixes and Improvements
-
-- **Bug Fixes:** If you find a bug, please create a pull request with a clear description of the issue and how to fix it.
-- **Improvements:** Have an idea for how to improve LocalSend? Please create an issue first to discuss why the improvement is needed.
-
-For more information, see the [contributing guide](https://github.com/localsend/localsend/blob/main/CONTRIBUTING.md).
+A change to the `localsend_app` level with no flow hook is rejected. Direct code changes and security fixes belong in the [LocalSend](https://github.com/localsend/localsend) repository.
 
 ## Troubleshooting
 
@@ -310,9 +303,3 @@ appimage-builder --recipe AppImageBuilder.yml
 **Snap**
 
 Instructions in [localsend/snap/README.md](https://github.com/localsend/snap/blob/main/README.md)
-
-## Contributors
-
-<a href="https://github.com/localsend/localsend/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=localsend/localsend"  alt="Localsend Contributors"/>
-</a>

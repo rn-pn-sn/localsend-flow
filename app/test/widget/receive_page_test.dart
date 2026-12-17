@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localsend_app/flow/favorites/favorite_flow.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
+import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/model/state/settings_state.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
@@ -71,9 +73,9 @@ void main() {
     declined = 0;
   });
 
-  Future<void> pumpReceivePage(WidgetTester tester, {bool fileSelected = true}) async {
+  Future<void> pumpReceivePage(WidgetTester tester, {bool fileSelected = true, List<FavoriteDevice> favorites = const []}) async {
     final persistence = MockPersistenceService();
-    when(persistence.getFavorites()).thenReturn([]);
+    when(persistence.getFavorites()).thenReturn(favorites);
 
     await tester.pumpWidget(
       RefenaScope(
@@ -160,5 +162,79 @@ void main() {
 
     await press(tester, LogicalKeyboardKey.select);
     expect(accepted, 0);
+  });
+
+  // [FLOW] A favorite with flows picks a panel. Enter does not accept on its own.
+  group('a favorite with flows', () {
+    const favorite = FavoriteDevice(
+      id: 'fav',
+      fingerprint: 'sender',
+      ip: '192.168.1.2',
+      port: 53317,
+      alias: 'Saved name',
+      flows: [
+        FavoriteFlow(name: 'Photos', directory: r'C:\Photos', icon: 0xe838),
+      ],
+    );
+
+    testWidgets('shows a panel per flow and the usual accept, with decline centered underneath', (tester) async {
+      await pumpReceivePage(tester, favorites: const [favorite]);
+
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text(r'C:\Photos'), findsNothing);
+      expect(find.text(t.general.accept), findsOneWidget);
+      expect(find.text(t.general.decline), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+
+      await tester.tap(find.text('Photos'));
+      await tester.pumpAndSettle();
+      expect(accepted, 1);
+      expect(declined, 0);
+    });
+
+    testWidgets('Enter does not accept until a panel is chosen', (tester) async {
+      await pumpReceivePage(tester, favorites: const [favorite]);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(accepted, 0);
+
+      await tester.tap(find.text(t.general.accept));
+      await tester.pumpAndSettle();
+      expect(accepted, 1);
+    });
+
+    testWidgets('a message keeps its own actions', (tester) async {
+      final persistence = MockPersistenceService();
+      when(persistence.getFavorites()).thenReturn(const [favorite]);
+      await tester.pumpWidget(
+        RefenaScope(
+          overrides: [
+            persistenceProvider.overrideWithValue(persistence),
+            settingsProvider.overrideWithNotifier((_) => _TestSettingsService(persistence)),
+            selectedReceivingFilesProvider.overrideWithNotifier((_) => _TestSelection({_file.id: _file.fileName})),
+          ],
+          child: MaterialApp(
+            home: ReceivePage(
+              ViewProvider(
+                (_) => ReceivePageVm(
+                  status: SessionStatus.waiting,
+                  sender: _sender,
+                  showSenderInfo: true,
+                  files: const [_file],
+                  message: 'hello',
+                  onAccept: () => accepted++,
+                  onDecline: () => declined++,
+                  onClose: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Photos'), findsNothing);
+      expect(find.text(t.general.close), findsOneWidget);
+    });
   });
 }

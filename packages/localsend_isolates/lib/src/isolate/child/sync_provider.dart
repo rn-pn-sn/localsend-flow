@@ -24,6 +24,9 @@ class SyncState with SyncStateMappable {
   final bool serverRunning;
   final bool download;
 
+  // [FLOW] Own device color announced to peers. Null means no color.
+  final int? deviceColor;
+
   SyncState({
     required this.rootIsolateToken,
     required this.securityContext,
@@ -37,11 +40,12 @@ class SyncState with SyncStateMappable {
     required this.discoveryTimeout,
     required this.serverRunning,
     required this.download,
+    this.deviceColor,
   });
 
   @override
   String toString() {
-    return 'SyncState(securityContext: <SecurityContext>, deviceInfo: $deviceInfo, alias: $alias, port: $port, networkWhitelist: $networkWhitelist, networkBlacklist: $networkBlacklist, protocol: $protocol, multicastGroup: $multicastGroup, discoveryTimeout: $discoveryTimeout, serverRunning: $serverRunning, download: $download)';
+    return 'SyncState(securityContext: <SecurityContext>, deviceInfo: $deviceInfo, alias: $alias, port: $port, networkWhitelist: $networkWhitelist, networkBlacklist: $networkBlacklist, protocol: $protocol, multicastGroup: $multicastGroup, discoveryTimeout: $discoveryTimeout, serverRunning: $serverRunning, download: $download, deviceColor: $deviceColor)';
   }
 }
 

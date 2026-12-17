@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [FLOW] Any folder a received file was saved into can be handed to the action app. -->
+<paths>
+    <root-path name="root" path="." />
+</paths>

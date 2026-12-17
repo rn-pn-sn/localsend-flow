@@ -68,6 +68,8 @@ dependencies:
   uuid: 4.6.0
   wakelock_plus: 1.5.2
   wechat_assets_picker: 10.1.3
+  ffi: 2.2.0 # [FLOW] Windows file icons for a flow action.
+  win32: 5.15.0 # [FLOW] Windows file icons for a flow action.
   win32_registry: 2.1.0
   window_manager: 0.5.2
   windows_taskbar: 1.1.2
@@ -118,6 +120,8 @@ flutter:
   assets:
     - assets/img/
     - assets/CHANGELOG.md
+    # [FLOW] Fork changelog, merged above the matching upstream release.
+    - lib/flow/CHANGELOG.md
 
 flutter_gen:
   line_length: 150

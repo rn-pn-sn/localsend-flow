@@ -38,6 +38,7 @@ extension DeviceExt on Device {
       port: port,
       protocol: getProtocolType(),
       hasWebInterface: download,
+      color: color, // [FLOW]
     );
   }
 }
@@ -96,6 +97,7 @@ extension SyncStateToRegisterDtoExt on SyncState {
       port: port,
       protocol: protocol.toRust(),
       hasWebInterface: download,
+      color: deviceColor, // [FLOW]
     );
   }
 }
@@ -150,6 +152,7 @@ extension RsStoredDeviceExt on rust_discovery.RsStoredDevice {
       deviceModel: deviceModel,
       deviceType: deviceType?.toDart() ?? DeviceType.desktop,
       download: download,
+      color: color, // [FLOW]
       channels: [
         for (final channel in channels) channel.toHttpChannel(),
       ],
@@ -237,6 +240,7 @@ extension DeviceToRsDiscoveredDeviceExt on Device {
       port: port,
       protocol: https ? rust_model.ProtocolType.https : rust_model.ProtocolType.http,
       download: download,
+      color: color, // [FLOW]
     );
   }
 }
@@ -254,6 +258,7 @@ extension RegisterDtoV2Ext on rust_server.RegisterDtoV2 {
       deviceModel: deviceModel,
       deviceType: deviceType?.toDart() ?? DeviceType.desktop,
       download: download,
+      color: color, // [FLOW]
       channels: withChannel ? [HttpChannel(host: ip, port: port, https: protocol == rust_model.ProtocolType.https)] : const [],
     );
   }
@@ -279,6 +284,7 @@ extension ResultWithPublicKeyRegisterResponseDtoExt on rust_http.ResultWithPubli
       deviceModel: body.deviceModel,
       deviceType: body.deviceType?.toDart() ?? DeviceType.desktop,
       download: body.hasWebInterface,
+      color: body.color, // [FLOW]
       channels: [HttpChannel(host: ip, port: port, https: https)],
     );
   }

@@ -3,13 +3,13 @@ version: 1
 script:
   # Workaround for error in Github Actions (https://github.com/AppImageCrafters/appimage-builder/issues/271)
   - which mksquashfs || apt install squashfs-tools
-  - install -Dm644 support/build/appimage/org.localsend.localsend_app.desktop AppDir/usr/share/applications/org.localsend.localsend_app.desktop
+  - install -Dm644 support/build/appimage/org.localsend.localsend_flow.desktop AppDir/usr/share/applications/org.localsend.localsend_flow.desktop
 
 AppDir:
   path: AppDir
   app_info:
-    id: org.localsend.localsend_app
-    name: LocalSend
+    id: org.localsend.localsend_flow
+    name: LocalFlow # [FLOW]
     icon: localsend
     version: 1.19.2
     exec: localsend_app

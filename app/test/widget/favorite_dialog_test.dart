@@ -1,15 +1,12 @@
-import 'dart:async';
-
+// [FLOW] Rewritten: the favorites dialog is a tile grid that edits on tap, not a send picker.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
-import 'package:localsend_app/model/state/settings_state.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/provider/http_provider.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
-import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/widget/dialogs/favorite_dialog.dart';
+import 'package:localsend_app/widget/dialogs/favorite_edit_dialog.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/rust/api/http.dart';
 import 'package:localsend_isolates/rust/api/model.dart' as rust;
@@ -18,21 +15,7 @@ import 'package:refena_flutter/refena_flutter.dart';
 
 import '../mocks.mocks.dart';
 
-class _Settings extends Fake implements SettingsState {
-  @override
-  bool get https => false;
-}
-
-class _TestSettingsService extends SettingsService {
-  _TestSettingsService(super.persistence, this.testState);
-
-  final SettingsState testState;
-
-  @override
-  SettingsState init() => testState;
-}
-
-class _UnavailableClient extends Mock implements RsHttpClient {
+class _RecordingClient extends Mock implements RsHttpClient {
   bool registerCalled = false;
 
   @override
@@ -43,47 +26,17 @@ class _UnavailableClient extends Mock implements RsHttpClient {
     required rust.RegisterDto payload,
   }) async {
     registerCalled = true;
-    throw StateError('device unavailable');
+    throw StateError('register must not run from the favorites dialog');
   }
 }
 
-/// Answers every register request with [certFingerprint] as the presented certificate and [claimedFingerprint] in the body.
-class _AnsweringClient extends Mock implements RsHttpClient {
-  _AnsweringClient({required this.certFingerprint, required this.claimedFingerprint, this.answerAfter});
-
-  final String? certFingerprint;
-  final String claimedFingerprint;
-
-  /// Holds the answer back until this completes.
-  final Future<void>? answerAfter;
-
-  @override
-  Future<ResultWithPublicKeyRegisterResponseDto> register({
-    required rust.ProtocolType protocol,
-    required String ip,
-    required int port,
-    required rust.RegisterDto payload,
-  }) async {
-    await answerAfter;
-    return ResultWithPublicKeyRegisterResponseDto(
-      certFingerprint: certFingerprint,
-      body: rust.RegisterResponseDto(alias: 'Answering device', version: '2.1', token: claimedFingerprint, hasWebInterface: false),
-    );
-  }
-}
-
-/// Hands out [client] for every pinned fingerprint and records the pins, as the real clients need the native library.
 class _Http extends HttpClientCollection {
-  _Http(this.client) : super(privateKey: '', certificate: '', discovery: _UnavailableClient());
+  _Http(this.client) : super(privateKey: '', certificate: '', discovery: client);
 
-  final RsHttpClient client;
-  final pins = <String>[];
+  final _RecordingClient client;
 
   @override
-  RsHttpClient pinnedTo(String fingerprint) {
-    pins.add(fingerprint);
-    return client;
-  }
+  RsHttpClient pinnedTo(String fingerprint) => client;
 }
 
 const _thisDevice = Device(
@@ -100,27 +53,22 @@ const _thisDevice = Device(
   channels: [],
 );
 
-const _favorite = FavoriteDevice(id: 'id', fingerprint: 'FAVORITE', ip: '192.168.1.2', port: 53317, alias: 'Favorite');
-
-/// Opens the dialog with [_favorite], taps it and returns what the dialog popped with.
-Future<Device?> _pickFavorite(WidgetTester tester, _Http http) async {
+Future<void> _openFavorites(WidgetTester tester, List<FavoriteDevice> favorites, _RecordingClient client) async {
   final persistence = MockPersistenceService();
-  when(persistence.getFavorites()).thenReturn([_favorite]);
-  Device? picked;
+  when(persistence.getFavorites()).thenReturn(favorites);
 
   await tester.pumpWidget(
     RefenaScope(
       overrides: [
         persistenceProvider.overrideWithValue(persistence),
-        settingsProvider.overrideWithNotifier((ref) => _TestSettingsService(persistence, _Settings())),
         deviceFullInfoProvider.overrideWithBuilder((ref) => _thisDevice),
-        httpProvider.overrideWithBuilder((ref) => http),
+        httpProvider.overrideWithBuilder((ref) => _Http(client)),
       ],
       child: MaterialApp(
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () async => picked = await showDialog<Device>(context: context, builder: (_) => const FavoritesDialog()),
+              onPressed: () => showDialog<void>(context: context, builder: (_) => const FavoritesDialog()),
               child: const Text('Open favorites'),
             ),
           ),
@@ -130,124 +78,47 @@ Future<Device?> _pickFavorite(WidgetTester tester, _Http http) async {
   );
   await tester.tap(find.text('Open favorites'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Favorite\n(192.168.1.2)'));
-  await tester.pumpAndSettle();
-  return picked;
 }
 
 void main() {
-  testWidgets('a favorite is contacted with a client pinned to its saved fingerprint', (tester) async {
-    final http = _Http(_AnsweringClient(certFingerprint: 'FAVORITE', claimedFingerprint: 'FAVORITE'));
+  testWidgets('tapping a favorite opens the editor and does not contact the device', (tester) async {
+    const favorite = FavoriteDevice(id: 'id', fingerprint: 'FAVORITE', ip: '192.168.1.2', port: 53317, alias: 'Favorite');
+    final client = _RecordingClient();
 
-    final picked = await _pickFavorite(tester, http);
-
-    expect(http.pins, ['FAVORITE']);
-    expect(picked?.fingerprint, 'FAVORITE');
-    expect(find.byType(FavoritesDialog), findsNothing);
-  });
-
-  testWidgets('the certificate decides who answered, not the fingerprint claimed in the body', (tester) async {
-    final http = _Http(_AnsweringClient(certFingerprint: 'ATTACKER', claimedFingerprint: 'FAVORITE'));
-
-    final picked = await _pickFavorite(tester, http);
-
-    expect(picked, isNull);
-    expect(find.byType(FavoritesDialog), findsOneWidget);
-    expect(find.text(t.general.error), findsOneWidget);
-  });
-
-  testWidgets('without encryption a device claiming another fingerprint is not the favorite', (tester) async {
-    final http = _Http(_AnsweringClient(certFingerprint: null, claimedFingerprint: 'ATTACKER'));
-
-    final picked = await _pickFavorite(tester, http);
-
-    expect(picked, isNull);
-    expect(find.byType(FavoritesDialog), findsOneWidget);
-    expect(find.text(t.general.error), findsOneWidget);
-  });
-
-  testWidgets('a mismatch arriving after the dialog was closed is ignored', (tester) async {
-    final answer = Completer<void>();
-    final http = _Http(_AnsweringClient(certFingerprint: null, claimedFingerprint: 'ATTACKER', answerAfter: answer.future));
-
-    await _pickFavorite(tester, http);
-    expect(find.byType(FavoritesDialog), findsOneWidget);
-    await tester.tap(find.text(t.general.cancel));
-    await tester.pumpAndSettle();
-    expect(find.byType(FavoritesDialog), findsNothing);
-    answer.complete();
+    await _openFavorites(tester, const [favorite], client);
+    await tester.tap(find.text('Favorite'));
     await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
+    expect(client.registerCalled, isFalse);
+    expect(find.byType(FavoriteEditDialog), findsOneWidget);
+    expect(find.byType(FavoritesDialog), findsOneWidget);
   });
 
-  testWidgets('connection error remains scrollable in a short dialog with large text', (tester) async {
-    tester.view.physicalSize = const Size(640, 280);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final favorites = List.generate(
-      8,
-      (index) => FavoriteDevice(
-        id: '$index',
-        fingerprint: '$index',
-        ip: '192.168.1.${index + 1}',
-        port: 53317,
-        alias: 'Device $index',
-      ),
+  testWidgets('favorites are tiles with a type icon, name and IP, and no edit button', (tester) async {
+    const phone = FavoriteDevice(
+      id: 'phone',
+      fingerprint: 'PHONE',
+      ip: '10.0.0.2',
+      port: 53317,
+      alias: 'Phone',
+      deviceType: DeviceType.mobile,
     );
-    final persistence = MockPersistenceService();
-    when(persistence.getFavorites()).thenReturn(favorites);
-    final settings = _Settings();
-    final client = _UnavailableClient();
-
-    await tester.pumpWidget(
-      RefenaScope(
-        overrides: [
-          persistenceProvider.overrideWithValue(persistence),
-          settingsProvider.overrideWithNotifier((ref) => _TestSettingsService(persistence, settings)),
-          deviceFullInfoProvider.overrideWithBuilder(
-            (ref) => _thisDevice,
-          ),
-          httpProvider.overrideWithBuilder((ref) => _Http(client)),
-        ],
-        child: MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2.5)),
-            child: child!,
-          ),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showDialog<void>(context: context, builder: (_) => const FavoritesDialog()),
-                child: const Text('Open favorites'),
-              ),
-            ),
-          ),
-        ),
-      ),
+    const savedBeforeType = FavoriteDevice(
+      id: 'old',
+      fingerprint: 'OLD',
+      ip: '10.0.0.3',
+      port: 53317,
+      alias: 'Old laptop',
     );
-    await tester.tap(find.text('Open favorites'));
-    await tester.pumpAndSettle();
 
-    expect(find.text('Device 0\n(192.168.1.1)'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    final favoriteText = find.text('Device 0\n(192.168.1.1)');
-    final visiblePart = tester.getRect(favoriteText).intersect(tester.getRect(find.byType(SingleChildScrollView).first));
-    expect(visiblePart.height, greaterThan(20));
-    await tester.tapAt(visiblePart.center);
-    await tester.pumpAndSettle();
+    await _openFavorites(tester, const [phone, savedBeforeType], _RecordingClient());
 
-    expect(client.registerCalled, isTrue);
-    expect(find.text(t.general.error), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    await tester.ensureVisible(find.byIcon(Icons.info));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.info).hitTestable(), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.info));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('device unavailable'), findsOneWidget);
+    expect(find.byIcon(Icons.smartphone), findsOneWidget);
+    expect(find.byIcon(Icons.devices), findsOneWidget);
+    expect(find.text('Phone'), findsOneWidget);
+    expect(find.text('10.0.0.2'), findsOneWidget);
+    expect(find.text('Old laptop'), findsOneWidget);
+    expect(find.text('10.0.0.3'), findsOneWidget);
+    expect(find.byIcon(Icons.edit), findsNothing);
   });
 }

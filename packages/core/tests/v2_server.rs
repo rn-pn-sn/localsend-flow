@@ -136,6 +136,7 @@ async fn start_test_server_with_verification(
             device_model: Some("Rust".to_string()),
             device_type: None,
             token: "server-fingerprint".to_string(),
+            color: None, // [FLOW]
         },
         None,
         Some(ServerConfigV2 {
@@ -167,6 +168,7 @@ fn sender_info() -> RegisterDtoV2 {
         port: 53317,
         protocol: ProtocolType::Http,
         download: false,
+        color: None, // [FLOW]
     }
 }
 
@@ -1037,6 +1039,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect() {
             device_model: Some("Rust".to_string()),
             device_type: None,
             token: "server-fingerprint".to_string(),
+            color: None, // [FLOW]
         },
         None,
         Some(ServerConfigV2 {
@@ -1139,6 +1142,7 @@ async fn test_prepare_upload_cancelled_by_session_less_cancel() {
             device_model: Some("Rust".to_string()),
             device_type: None,
             token: "server-fingerprint".to_string(),
+            color: None, // [FLOW]
         },
         None,
         Some(ServerConfigV2 {
@@ -1274,6 +1278,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect_tls() {
             device_model: Some("Rust".to_string()),
             device_type: None,
             token: "server-fingerprint".to_string(),
+            color: None, // [FLOW]
         },
         None,
         Some(ServerConfigV2 {
@@ -1395,6 +1400,7 @@ async fn test_prepare_upload_normalizes_file_names_to_nfc() {
             device_model: None,
             device_type: None,
             token: "server-fingerprint".to_string(),
+            color: None, // [FLOW]
         },
         None,
         Some(ServerConfigV2 {

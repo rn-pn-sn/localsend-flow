@@ -407,6 +407,7 @@ Future<void> setupHttpServerIsolate(
         case HttpServerStartTask startTask:
           final syncState = ref.read(syncProvider);
           final Stream<RsServerEvent> events;
+          StreamSubscription<dynamic>? colorSub;
           try {
             events = await ref
                 .read(httpServerProvider)
@@ -423,11 +424,23 @@ Future<void> setupHttpServerIsolate(
                   deviceModel: syncState.deviceInfo.deviceModel,
                   deviceType: syncState.deviceInfo.deviceType.toRust(),
                   fingerprint: syncState.securityContext.certificateHash,
+                  color: syncState.deviceColor,
                   pin: startTask.pin,
                   verifyChecksums: startTask.verifyChecksums,
                   web: startTask.web,
                   showToken: startTask.showToken,
                 );
+            // [FLOW] The color may have changed while the server was starting.
+            final latestColor = ref.read(syncProvider).deviceColor;
+            if (latestColor != syncState.deviceColor) {
+              await ref.read(httpServerProvider).setColor(latestColor);
+            }
+            // [FLOW] Later color changes update register responses without a restart.
+            colorSub = ref.stream(syncProvider).listen((event) {
+              if (event.prev.deviceColor != event.next.deviceColor) {
+                unawaited(ref.read(httpServerProvider).setColor(event.next.deviceColor));
+              }
+            });
           } catch (e) {
             // Starting failed (e.g. the port is already in use).
             // The error must be sendable across the isolate boundary.
@@ -556,6 +569,7 @@ Future<void> setupHttpServerIsolate(
               }
             }
           } finally {
+            unawaited(colorSub?.cancel());
             ref.read(_receiveSessionProvider).session = null;
             sendToMain(
               IsolateTaskStreamResult.done(

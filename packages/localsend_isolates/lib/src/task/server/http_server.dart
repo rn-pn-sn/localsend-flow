@@ -21,6 +21,7 @@ class HttpServerService {
     required String? deviceModel,
     required DeviceType? deviceType,
     required String fingerprint,
+    required int? color, // [FLOW]
     required String? pin,
     required bool verifyChecksums,
     required WebParams web,
@@ -38,6 +39,7 @@ class HttpServerService {
       deviceModel: deviceModel,
       deviceType: deviceType,
       fingerprint: fingerprint,
+      color: color,
       pin: pin,
       verifyChecksums: verifyChecksums,
       web: web,
@@ -45,6 +47,15 @@ class HttpServerService {
     );
     _server = server;
     return server.listen();
+  }
+
+  /// [FLOW] Updates the color in register responses. Does nothing when the server is stopped.
+  Future<void> setColor(int? color) async {
+    final server = _server;
+    if (server == null) {
+      return;
+    }
+    await server.setColor(color: color);
   }
 
   /// Answers a pending prepare-upload request.

@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/flow/about/flow_credits.dart';
+import 'package:localsend_app/flow/about/flow_people.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/debug/debug_page.dart';
 import 'package:localsend_app/util/i18n.dart';
@@ -32,32 +34,13 @@ class AboutPage extends StatelessWidget {
         children: [
           const SizedBox(height: 20),
           const LocalSendLogo(withText: true),
-          Text(
-            '© ${DateTime.now().year} Tien Nam Do',
-            textAlign: TextAlign.center,
-          ),
+          const FlowCopyright(), // [FLOW]
+          // [FLOW] The localsend.org link is omitted.
           const SizedBox(height: 10),
-          Center(
-            child: TextButton(
-              onPressed: () async {
-                await launchUrl(Uri.parse('https://localsend.org'));
-              },
-              child: const Text('localsend.org'),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(t.aboutPage.description.join('\n\n')),
-          const SizedBox(height: 20),
-          Text(t.aboutPage.author, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text.rich(
-            _buildContributor(
-              label: 'Tien Nam Do (@Tienisto)',
-              primaryColor: primaryColor,
-            ),
-          ),
+          FlowAboutIntro(primaryColor: primaryColor), // [FLOW]
           const SizedBox(height: 20),
           Text(t.aboutPage.contributors, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ..._contributors.map((contributor) {
+          ...mergeFlowContributors(_contributors).map((contributor) {
             return Text.rich(
               _buildContributor(
                 label: contributor,
@@ -73,7 +56,8 @@ class AboutPage extends StatelessWidget {
               1: FlexColumnWidth(),
             },
             children: [
-              ..._packagers.entries.map(
+              ...mergeFlowPackagers(_packagers).entries.map(
+                // [FLOW]
                 (e) => TableRow(
                   children: [
                     Padding(
@@ -106,7 +90,8 @@ class AboutPage extends StatelessWidget {
               1: FlexColumnWidth(),
             },
             children: [
-              ..._translators.entries.map(
+              ...mergeFlowTranslators(_translators).entries.map(
+                // [FLOW]
                 (e) => TableRow(
                   children: [
                     Padding(
@@ -135,24 +120,7 @@ class AboutPage extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextButton(
-                onPressed: () async {
-                  await launchUrl(Uri.parse('https://localsend.org'));
-                },
-                child: const Text('Homepage'),
-              ),
-              TextButton(
-                onPressed: () async {
-                  await launchUrl(Uri.parse('https://github.com/localsend/localsend'), mode: LaunchMode.externalApplication);
-                },
-                child: const Text('Source Code (Github)'),
-              ),
-              TextButton(
-                onPressed: () async {
-                  await launchUrl(Uri.parse('https://codeberg.org/localsend/localsend'), mode: LaunchMode.externalApplication);
-                },
-                child: const Text('Source Code (Codeberg)'),
-              ),
+              const FlowSourceCodeButtons(), // [FLOW] Fork repository, then LocalSend. Homepage and Codeberg are omitted.
               TextButton(
                 onPressed: () async {
                   await launchUrl(Uri.parse('https://www.apache.org/licenses/LICENSE-2.0'));

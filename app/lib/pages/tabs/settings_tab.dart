@@ -1,11 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/about/flow_credits.dart';
+import 'package:localsend_app/flow/brand/flow_app_name.dart';
+import 'package:localsend_app/flow/device/flow_device_color.dart';
+import 'package:localsend_app/flow/flow_version_text.dart';
+import 'package:localsend_app/flow/font/flow_font_setting.dart';
+import 'package:localsend_app/flow/settings/advanced_setting.dart';
+import 'package:localsend_app/flow/theme/local_flow_theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/about/about_page.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
-import 'package:localsend_app/pages/donation/donation_page.dart';
 import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
@@ -84,6 +90,8 @@ class SettingsTab extends StatelessWidget {
                     onChanged: (colorMode) => vm.onChangeColorMode(context, colorMode),
                   ),
                 ),
+                // [FLOW] System font picker.
+                const FlowFontSetting(),
                 _ButtonEntry(
                   label: t.settingsTab.general.language,
                   buttonLabel: vm.settings.locale?.getLocaleName() ?? t.settingsTab.general.languageOptions.system,
@@ -102,15 +110,19 @@ class SettingsTab extends StatelessWidget {
                   ),
 
                   /// Wayland does window position handling, so there's no need for it. See [https://github.com/localsend/localsend/issues/544]
-                  if (vm.advanced && checkPlatformIsNotWaylandDesktop())
-                    _BooleanEntry(
-                      label: defaultTargetPlatform == TargetPlatform.windows
-                          ? t.settingsTab.general.saveWindowPlacementWindows
-                          : t.settingsTab.general.saveWindowPlacement,
-                      value: vm.settings.saveWindowPlacement,
-                      onChanged: (b) async {
-                        await ref.notifier(settingsProvider).setSaveWindowPlacement(b);
-                      },
+                  if (checkPlatformIsNotWaylandDesktop())
+                    // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                    AdvancedSetting(
+                      enabled: vm.advanced,
+                      child: _BooleanEntry(
+                        label: defaultTargetPlatform == TargetPlatform.windows
+                            ? t.settingsTab.general.saveWindowPlacementWindows
+                            : t.settingsTab.general.saveWindowPlacement,
+                        value: vm.settings.saveWindowPlacement,
+                        onChanged: (b) async {
+                          await ref.notifier(settingsProvider).setSaveWindowPlacement(b);
+                        },
+                      ),
                     ),
                   if (checkPlatformHasTray()) ...[
                     _BooleanEntry(
@@ -142,19 +154,27 @@ class SettingsTab extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (vm.advanced && checkPlatform([TargetPlatform.windows])) ...[
-                    _BooleanEntry(
-                      label: t.settingsTab.general.showInContextMenu,
-                      value: vm.showInContextMenu,
-                      onChanged: (_) => vm.onToggleShowInContextMenu(context),
+                  if (checkPlatform([TargetPlatform.windows])) ...[
+                    // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                    AdvancedSetting(
+                      enabled: vm.advanced,
+                      child: _BooleanEntry(
+                        label: t.settingsTab.general.showInContextMenu,
+                        value: vm.showInContextMenu,
+                        onChanged: (_) => vm.onToggleShowInContextMenu(context),
+                      ),
                     ),
                   ],
-                  if (vm.advanced && checkPlatform([TargetPlatform.linux])) ...[
-                    _BooleanEntry(
-                      label: t.settingsTab.general.softwareRendering,
-                      description: t.settingsTab.general.softwareRenderingDescription,
-                      value: vm.softwareRendering,
-                      onChanged: (_) => vm.onToggleSoftwareRendering(context),
+                  if (checkPlatform([TargetPlatform.linux])) ...[
+                    // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                    AdvancedSetting(
+                      enabled: vm.advanced,
+                      child: _BooleanEntry(
+                        label: t.settingsTab.general.softwareRendering,
+                        description: t.settingsTab.general.softwareRenderingDescription,
+                        value: vm.softwareRendering,
+                        onChanged: (_) => vm.onToggleSoftwareRendering(context),
+                      ),
                     ),
                   ],
                 ],
@@ -279,8 +299,10 @@ class SettingsTab extends StatelessWidget {
                     await ref.notifier(settingsProvider).setSaveToHistory(b);
                   },
                 ),
-                if (vm.advanced)
-                  _BooleanEntry(
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _BooleanEntry(
                     label: t.settingsTab.receive.verifyChecksums,
                     value: vm.settings.verifyChecksums,
                     onChanged: (b) async {
@@ -292,10 +314,13 @@ class SettingsTab extends StatelessWidget {
                       }
                     },
                   ),
+                ),
               ],
             ),
-            if (vm.advanced)
-              _SettingsSection(
+            // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+            AdvancedSetting(
+              enabled: vm.advanced,
+              child: _SettingsSection(
                 title: t.settingsTab.send.title,
                 children: [
                   _BooleanEntry(
@@ -314,6 +339,7 @@ class SettingsTab extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             _SettingsSection(
               title: t.settingsTab.network.title,
               children: [
@@ -419,8 +445,12 @@ class SettingsTab extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (vm.advanced)
-                  _SettingsEntry(
+                // [FLOW] Color announced to nearby devices.
+                const FlowDeviceColorSetting(),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _SettingsEntry(
                     label: t.settingsTab.network.deviceType,
                     child: CustomDropdownButton<DeviceType>(
                       value: vm.deviceInfo.deviceType,
@@ -436,8 +466,11 @@ class SettingsTab extends StatelessWidget {
                       },
                     ),
                   ),
-                if (vm.advanced)
-                  _SettingsEntry(
+                ),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _SettingsEntry(
                     label: t.settingsTab.network.deviceModel,
                     child: TextFieldTv(
                       name: t.settingsTab.network.deviceModel,
@@ -447,8 +480,11 @@ class SettingsTab extends StatelessWidget {
                       },
                     ),
                   ),
-                if (vm.advanced)
-                  _SettingsEntry(
+                ),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _SettingsEntry(
                     label: t.settingsTab.network.port,
                     child: TextFieldTv(
                       name: t.settingsTab.network.port,
@@ -461,8 +497,11 @@ class SettingsTab extends StatelessWidget {
                       },
                     ),
                   ),
-                if (vm.advanced)
-                  _ButtonEntry(
+                ),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _ButtonEntry(
                     label: t.settingsTab.network.network,
                     buttonLabel: switch (vm.settings.networkWhitelist != null || vm.settings.networkBlacklist != null) {
                       true => t.settingsTab.network.networkOptions.filtered,
@@ -472,8 +511,11 @@ class SettingsTab extends StatelessWidget {
                       await context.push(() => const NetworkInterfacesPage());
                     },
                   ),
-                if (vm.advanced)
-                  _SettingsEntry(
+                ),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _SettingsEntry(
                     label: t.settingsTab.network.discoveryTimeout,
                     child: TextFieldTv(
                       name: t.settingsTab.network.discoveryTimeout,
@@ -486,8 +528,11 @@ class SettingsTab extends StatelessWidget {
                       },
                     ),
                   ),
-                if (vm.advanced)
-                  _BooleanEntry(
+                ),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _BooleanEntry(
                     label: t.settingsTab.network.encryption,
                     value: vm.settings.https,
                     onChanged: (b) async {
@@ -498,8 +543,11 @@ class SettingsTab extends StatelessWidget {
                       }
                     },
                   ),
-                if (vm.advanced)
-                  _SettingsEntry(
+                ),
+                // [FLOW] Stay visible and inactive until advanced settings are on. The saved value is not reset.
+                AdvancedSetting(
+                  enabled: vm.advanced,
+                  child: _SettingsEntry(
                     label: t.settingsTab.network.multicastGroup,
                     child: TextFieldTv(
                       name: t.settingsTab.network.multicastGroup,
@@ -509,6 +557,7 @@ class SettingsTab extends StatelessWidget {
                       },
                     ),
                   ),
+                ),
                 AnimatedCrossFade(
                   crossFadeState: vm.settings.port != defaultPort ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                   duration: const Duration(milliseconds: 200),
@@ -548,13 +597,7 @@ class SettingsTab extends StatelessWidget {
                     await context.push(() => const AboutPage());
                   },
                 ),
-                _ButtonEntry(
-                  label: t.settingsTab.other.support,
-                  buttonLabel: t.settingsTab.other.donate,
-                  onTap: () async {
-                    await context.push(() => const DonationPage());
-                  },
-                ),
+                // [FLOW] Donations are not offered.
                 _ButtonEntry(
                   label: t.settingsTab.other.privacyPolicy,
                   buttonLabel: t.general.open,
@@ -599,16 +642,11 @@ class SettingsTab extends StatelessWidget {
             ref
                 .watch(versionProvider)
                 .maybeWhen(
-                  data: (version) => Text(
-                    'Version: ${version.combinedString}',
-                    textAlign: TextAlign.center,
-                  ),
+                  // [FLOW] 1.19.2 (f1): (fN) is the highest flow-N of this upstream version.
+                  data: (version) => FlowVersionText(key: ValueKey(version.version), version: version),
                   orElse: () => Container(),
                 ),
-            Text(
-              '© ${DateTime.now().year} Tien Nam Do',
-              textAlign: TextAlign.center,
-            ),
+            const FlowCopyright(), // [FLOW]
             Center(
               child: TextButton.icon(
                 style: TextButton.styleFrom(
@@ -825,7 +863,9 @@ extension on ColorMode {
   String get humanName {
     return switch (this) {
       ColorMode.system => t.settingsTab.general.colorOptions.system,
-      ColorMode.localsend => t.appName,
+      // [FLOW] Teal preset keeps the upstream name. The program name is LocalFlow.
+      ColorMode.localsend => upstreamAppName,
+      ColorMode.localflow => localFlowColorLabel,
       ColorMode.oled => t.settingsTab.general.colorOptions.oled,
       ColorMode.yaru => 'Yaru',
       ColorMode.custom => t.settingsTab.general.colorOptions.custom,

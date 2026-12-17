@@ -17,6 +17,8 @@ pub struct _RegisterDto {
     pub port: u16,
     pub protocol: ProtocolType,
     pub has_web_interface: bool,
+    // [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    pub color: Option<u32>,
 }
 
 #[frb(mirror(RegisterResponseDto))]
@@ -27,6 +29,8 @@ pub struct _RegisterResponseDto {
     pub device_type: Option<DeviceType>,
     pub token: String,
     pub has_web_interface: bool,
+    // [FLOW] Highlight color (ARGB). Absent when the peer did not send one.
+    pub color: Option<u32>,
 }
 
 #[frb(mirror(DeviceType))]

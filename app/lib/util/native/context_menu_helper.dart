@@ -24,7 +24,11 @@ Future<bool> enableContextMenu() async {
     if (result.stderr != null && result.stderr!.isNotEmpty) {
       throw Exception('Failed to create shortcut: ${result.stderr}');
     }
-    return await File(_getWindowsFilePath(_windowsFileName)).exists();
+    final created = await File(_getWindowsFilePath(_windowsFileName)).exists();
+    if (created) {
+      await _deleteShortcut(_previousWindowsFileName);
+    }
+    return created;
   } catch (e) {
     _logger.severe('Failed to enable context menu: $e');
     return false;
@@ -35,10 +39,8 @@ Future<bool> disableContextMenu() async {
   try {
     switch (defaultTargetPlatform) {
       case TargetPlatform.windows:
-        final file = File(_getWindowsFilePath(_windowsFileName));
-        if (await file.exists()) {
-          await file.delete();
-        }
+        await _deleteShortcut(_windowsFileName);
+        await _deleteShortcut(_previousWindowsFileName);
         return true;
       default:
         return false;
@@ -57,7 +59,16 @@ Future<bool> isContextMenuEnabled() async {
   }
 }
 
-const _windowsFileName = 'LocalSend';
+// [FLOW] Send To shows the fork name. Enabling drops a shortcut left under the upstream name.
+const _windowsFileName = 'LocalFlow';
+const _previousWindowsFileName = 'LocalSend';
+
+Future<void> _deleteShortcut(String name) async {
+  final file = File(_getWindowsFilePath(name));
+  if (await file.exists()) {
+    await file.delete();
+  }
+}
 
 String _getWindowsFilePath(String appName) {
   final appData = Platform.environment['APPDATA'];

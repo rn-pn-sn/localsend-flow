@@ -1,4 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
+import 'package:localsend_app/flow/favorites/favorite_flow.dart';
+import 'package:localsend_isolates/model/device.dart';
 import 'package:uuid/uuid.dart';
 
 part 'favorite_device.mapper.dart';
@@ -18,6 +20,15 @@ class FavoriteDevice with FavoriteDeviceMappable {
   /// should be updated when the original device alias changes.
   final bool customAlias;
 
+  // [FLOW] Tile icon. Null for favorites saved before this field existed.
+  final DeviceType? deviceType;
+
+  // [FLOW] Highlight color (ARGB). Null leaves nearby tiles and the receive screen uncolored.
+  final int? color;
+
+  // [FLOW] Named save targets. Empty for favorites saved before this field existed.
+  final List<FavoriteFlow> flows;
+
   const FavoriteDevice({
     required this.id,
     required this.fingerprint,
@@ -25,6 +36,9 @@ class FavoriteDevice with FavoriteDeviceMappable {
     required this.port,
     required this.alias,
     this.customAlias = false,
+    this.deviceType,
+    this.color,
+    this.flows = const [],
   });
 
   factory FavoriteDevice.fromValues({
@@ -32,6 +46,9 @@ class FavoriteDevice with FavoriteDeviceMappable {
     required String ip,
     required int port,
     required String alias,
+    DeviceType? deviceType,
+    int? color,
+    List<FavoriteFlow> flows = const [],
   }) {
     return FavoriteDevice(
       id: _uuid.v1(),
@@ -40,6 +57,9 @@ class FavoriteDevice with FavoriteDeviceMappable {
       port: port,
       alias: alias,
       customAlias: false,
+      deviceType: deviceType,
+      color: color,
+      flows: flows,
     );
   }
 

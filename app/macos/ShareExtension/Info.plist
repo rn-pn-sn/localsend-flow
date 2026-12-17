@@ -9,7 +9,8 @@
 	<key>CFBundleIconFile</key>
 	<string>icon</string>
 	<key>CFBundleDisplayName</key>
-	<string>LocalSend</string>
+	<!-- [FLOW] -->
+	<string>LocalFlow</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

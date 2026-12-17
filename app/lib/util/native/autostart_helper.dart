@@ -43,6 +43,7 @@ Terminal=false
             '"${Platform.resolvedExecutable}"${startHidden ? ' $startHiddenFlag' : ''}',
           ),
         );
+        _deleteWindowsRunValue(_previousWindowsRegistryKeyValue);
         return true;
       default:
         return false;
@@ -67,7 +68,8 @@ Future<bool> disableAutoStart() async {
         await setLaunchAtLogin(false);
         break;
       case TargetPlatform.windows:
-        _getWindowsRegistryKey().deleteValue(_windowsRegistryKeyValue);
+        _deleteWindowsRunValue(_windowsRegistryKeyValue);
+        _deleteWindowsRunValue(_previousWindowsRegistryKeyValue);
         break;
       default:
         break;
@@ -111,7 +113,16 @@ Future<bool> isAutoStartHidden() async {
   }
 }
 
-const _windowsRegistryKeyValue = 'LocalSend';
+// [FLOW] Startup entry uses the fork name. Enabling drops a value left under the upstream name.
+const _windowsRegistryKeyValue = 'LocalFlow';
+const _previousWindowsRegistryKeyValue = 'LocalSend';
+
+void _deleteWindowsRunValue(String name) {
+  final key = _getWindowsRegistryKey();
+  if (key.getStringValue(name) != null) {
+    key.deleteValue(name);
+  }
+}
 
 RegistryKey _getWindowsRegistryKey() {
   return Registry.openPath(

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/favorites/favorite_color_picker.dart';
+import 'package:localsend_app/flow/favorites/favorite_delete_button.dart';
+import 'package:localsend_app/flow/favorites/favorite_flow.dart';
+import 'package:localsend_app/flow/favorites/favorite_flows_editor.dart';
+import 'package:localsend_app/flow/favorites/flow_labels.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
@@ -35,6 +40,9 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
   bool _fetching = false;
   String? _error;
   String? _portError;
+  int? _color;
+  List<FavoriteFlow> _flows = const [];
+  String? _flowsError;
 
   @override
   void initState() {
@@ -42,6 +50,8 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
 
     _ipController.text = widget.prefilledDevice?.ip ?? widget.favorite?.ip ?? '';
     _aliasController.text = widget.prefilledDevice?.alias ?? widget.favorite?.alias ?? '';
+    _color = widget.favorite?.color;
+    _flows = widget.favorite?.flows ?? const [];
 
     ensureRef((ref) {
       _portController.text =
@@ -59,8 +69,13 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
 
   @override
   Widget build(BuildContext context) {
+    // [FLOW] Fill the window. The default dialog stays a narrow column with empty space around it.
+    final panelWidth = MediaQuery.sizeOf(context).width - 48;
     return AlertDialog(
-      title: Text(widget.favorite != null ? t.dialogs.favoriteEditDialog.titleEdit : t.dialogs.favoriteEditDialog.titleAdd),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      constraints: BoxConstraints(minWidth: panelWidth, maxWidth: panelWidth),
+      // [FLOW] The edit screen has no "Settings" title. Adding a favorite still names the dialog.
+      title: widget.favorite == null ? Text(t.dialogs.favoriteEditDialog.titleAdd) : null,
       content: SingleChildScrollView(
         scrollDirection: Axis.vertical,
         child: Column(
@@ -93,12 +108,30 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
               enabled: !_fetching,
               keyboardType: TextInputType.number,
             ),
+            const SizedBox(height: 16),
+            // [FLOW] Optional highlight color. Null leaves nearby tiles and the receive screen uncolored.
+            FavoriteColorPicker(
+              color: _color,
+              enabled: !_fetching,
+              onChanged: (color) => setState(() => _color = color),
+            ),
+            const SizedBox(height: 16),
+            // [FLOW] Named save targets for this device. A flow without a folder uses the usual destination.
+            FavoriteFlowsEditor(
+              initialFlows: widget.favorite?.flows ?? const [],
+              enabled: !_fetching,
+              errorText: _flowsError,
+              onChanged: (flows) {
+                _flows = flows;
+                if (_flowsError != null && favoriteFlowsHaveNames(flows) && favoriteFlowFiltersAreUnique(flows)) {
+                  setState(() => _flowsError = null);
+                }
+              },
+            ),
             if (widget.favorite != null) ...[
               const SizedBox(height: 16),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.warning,
-                ),
+              // [FLOW] Delete stays red and spans the dialog. The theme warning color is not red.
+              FavoriteDeleteButton(
                 onPressed: () async {
                   final result = await showDialog<bool>(
                     context: context,
@@ -112,8 +145,6 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                     }
                   }
                 },
-                icon: const Icon(Icons.delete),
-                label: Text(t.general.delete),
               ),
             ],
             if (_error != null)
@@ -163,6 +194,17 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                   }
                   setState(() => _portError = null);
 
+                  // [FLOW] A flow needs a name, and a filter name cannot be reused.
+                  if (!favoriteFlowsHaveNames(_flows)) {
+                    setState(() => _flowsError = flowLabels.nameRequired);
+                    return;
+                  }
+                  if (!favoriteFlowFiltersAreUnique(_flows)) {
+                    setState(() => _flowsError = flowLabels.filterDuplicate);
+                    return;
+                  }
+                  final flows = normalizeFavoriteFlows(_flows);
+
                   if (widget.favorite != null) {
                     // Update existing favorite
                     final existingFavorite = widget.favorite!;
@@ -180,6 +222,8 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                               port: port,
                               alias: trimmedNewAlias,
                               customAlias: existingFavorite.customAlias || trimmedNewAlias != existingFavorite.alias,
+                              color: _color,
+                              flows: flows,
                             ),
                           ),
                         );
@@ -224,6 +268,10 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                                 ip: _ipController.text,
                                 port: port,
                                 alias: name.isEmpty ? response.body.alias : name,
+                                // [FLOW] Remember the type for the favorites tile. Editing name or IP leaves it in place via copyWith.
+                                deviceType: widget.prefilledDevice?.deviceType ?? response.body.deviceType?.toDart(),
+                                color: _color,
+                                flows: flows,
                               ),
                             ),
                           );

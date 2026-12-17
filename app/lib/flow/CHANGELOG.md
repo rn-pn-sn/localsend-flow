@@ -1,0 +1,8 @@
+## 1.19.2 flow-1 (2026-12-17)
+
+First LocalFlow release. Favorites route incoming files into named flows.
+
+- feat: show favorites as a tile grid, each with an optional color that tints the device
+- feat: give a favorite up to three flows, each with a folder, an optional icon, one exact file-name filter, and an optional action after the file is saved
+- feat: ask which flow to use when that device sends a file; Quick Save takes one file whose name matches a filter, and a flow can refuse a name already in its folder
+- feat: announce an optional color for this device, and add a LocalFlow theme and a system font

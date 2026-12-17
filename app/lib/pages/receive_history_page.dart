@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/receive/receive_flow.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
 import 'package:localsend_app/pages/receive_page.dart';
@@ -85,8 +86,10 @@ class ReceiveHistoryPage extends StatelessWidget {
                   onPressed: checkPlatform([TargetPlatform.iOS])
                       ? null
                       : () async {
+                          // [FLOW] Open the folder the latest file was saved into. A flow folder is not the settings default.
+                          final saved = latestReceivedFolder(entries);
                           // ignore: use_build_context_synchronously
-                          final destination = context.read(settingsProvider).destination ?? await getDefaultDestinationDirectory();
+                          final destination = saved ?? context.read(settingsProvider).destination ?? await getDefaultDestinationDirectory();
                           await openFolder(folderPath: destination);
                         },
                   icon: const Icon(Icons.folder),

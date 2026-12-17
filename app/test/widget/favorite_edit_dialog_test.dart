@@ -35,10 +35,11 @@ class _TestSettingsService extends SettingsService {
 
 /// Answers every register request with [certFingerprint] as the presented certificate and [claimedFingerprint] in the body.
 class _AnsweringClient extends Mock implements RsHttpClient {
-  _AnsweringClient({required this.certFingerprint, required this.claimedFingerprint});
+  _AnsweringClient({required this.certFingerprint, required this.claimedFingerprint, this.deviceType});
 
   final String? certFingerprint;
   final String claimedFingerprint;
+  final rust.DeviceType? deviceType;
 
   @override
   Future<ResultWithPublicKeyRegisterResponseDto> register({
@@ -49,7 +50,13 @@ class _AnsweringClient extends Mock implements RsHttpClient {
   }) async {
     return ResultWithPublicKeyRegisterResponseDto(
       certFingerprint: certFingerprint,
-      body: rust.RegisterResponseDto(alias: 'Answering device', version: '2.1', token: claimedFingerprint, hasWebInterface: false),
+      body: rust.RegisterResponseDto(
+        alias: 'Answering device',
+        version: '2.1',
+        deviceType: deviceType,
+        token: claimedFingerprint,
+        hasWebInterface: false,
+      ),
     );
   }
 }
@@ -152,6 +159,18 @@ void main() {
     }
   });
 
+  // [FLOW] Delete is red and as wide as the form.
+  testWidgets('the delete button is red and as wide as the form', (tester) async {
+    await pumpEditor(tester);
+    await openEditor(tester);
+
+    final button = find.widgetWithText(TextButton, t.general.delete);
+    final style = tester.widget<TextButton>(button).style;
+    expect(style?.foregroundColor?.resolve({}), Colors.red);
+    expect(tester.widget<Icon>(find.descendant(of: button, matching: find.byIcon(Icons.delete))).color, Colors.red);
+    expect(tester.getRect(button).width, tester.getRect(find.byType(TextFormField).first).width);
+  });
+
   testWidgets('saving a favorite closes the editor', (tester) async {
     await pumpEditor(tester);
     await openEditor(tester);
@@ -196,12 +215,18 @@ void main() {
     }
 
     testWidgets('a typed address saves the fingerprint of the certificate, not the claimed one', (tester) async {
-      final http = _Http(_AnsweringClient(certFingerprint: 'CERT', claimedFingerprint: 'CLAIMED'));
+      final http = _Http(_AnsweringClient(certFingerprint: 'CERT', claimedFingerprint: 'CLAIMED', deviceType: rust.DeviceType.mobile));
 
       await addFavorite(tester, http);
 
       expect(http.pins, isEmpty);
-      verify(persistence.setFavorites(argThat(predicate<List<FavoriteDevice>>((devices) => devices.single.fingerprint == 'CERT')))).called(1);
+      verify(
+        persistence.setFavorites(
+          argThat(
+            predicate<List<FavoriteDevice>>((devices) => devices.single.fingerprint == 'CERT' && devices.single.deviceType == DeviceType.mobile),
+          ),
+        ),
+      ).called(1);
     });
 
     testWidgets('a picked device is contacted with a client pinned to its fingerprint', (tester) async {
@@ -210,7 +235,15 @@ void main() {
       await addFavorite(tester, http, prefilledDevice: _device('KNOWN'));
 
       expect(http.pins, ['KNOWN']);
-      verify(persistence.setFavorites(argThat(predicate<List<FavoriteDevice>>((devices) => devices.single.fingerprint == 'KNOWN')))).called(1);
+      verify(
+        persistence.setFavorites(
+          argThat(
+            predicate<List<FavoriteDevice>>(
+              (devices) => devices.single.fingerprint == 'KNOWN' && devices.single.deviceType == DeviceType.desktop,
+            ),
+          ),
+        ),
+      ).called(1);
     });
 
     testWidgets('a picked device is not saved when another device answers on its address', (tester) async {

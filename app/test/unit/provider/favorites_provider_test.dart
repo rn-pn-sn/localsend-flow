@@ -1,5 +1,6 @@
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
+import 'package:localsend_isolates/model/device.dart';
 import 'package:mockito/mockito.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:test/test.dart';
@@ -96,6 +97,21 @@ void main() {
 
     expect(service.state, [initialDevice]);
     verifyNever(persistenceService.setFavorites(any));
+  });
+
+  // [FLOW] A favorite saved before deviceType and color still loads.
+  test('favorites saved before deviceType still load', () {
+    final device = FavoriteDevice.fromJson(<String, dynamic>{
+      'id': '1',
+      'fingerprint': 'fp',
+      'ip': '1.2.3.4',
+      'port': 1,
+      'alias': 'A',
+    });
+
+    expect(device.deviceType, isNull);
+    expect(FavoriteDevice.fromJson(device.toJson()).deviceType, isNull);
+    expect(FavoriteDevice.fromJson(device.copyWith(deviceType: DeviceType.server).toJson()).deviceType, DeviceType.server);
   });
 }
 
