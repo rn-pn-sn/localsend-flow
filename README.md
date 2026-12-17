@@ -4,7 +4,7 @@
 
 <img src="support/readme/localflow-home.png" alt="LocalFlow home screen">
 
-[English (Default)](README.md) • [中文](/support/readme/README_ZH.md)
+[English (Default)](README.md) • [中文](/support/readme/README_ZH.md) • [Русский](/support/readme/README_RU.md)
 
 [discord]: https://discord.gg/GSRWmQNP87
 [github]: https://github.com/rn-pn-sn/localsend-flow

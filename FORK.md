@@ -109,6 +109,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `app/test/widget/favorite_edit_dialog_test.dart` | Delete is red and as wide as the form. Saving keeps the device type. |
 | `app/test/widget/receive_page_test.dart` | A favorite with flows shows a panel. Enter does not accept on its own. A message keeps its own actions. |
 | `README.md` | Fork readme. On a merge, keep this file. |
+| `CONTRIBUTING.md` | Fork contributing guide. On a merge, keep this file. |
 | `support/docs/dependency-hierarchy.d2` | The diagram has an `app/lib/flow/` node and the LocalFlow grid. |
 | `support/docs/dependency-hierarchy.svg` | Rendered diagram, including the grid D2 does not draw. |
 | `support/docs/README.md` | How to re-render the diagram and put the grid back. |

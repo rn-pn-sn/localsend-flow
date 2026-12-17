@@ -1,209 +1,182 @@
-# Contributing to LocalSend
+<!-- [FLOW] Fork contributing guide. On a merge, keep this file. -->
 
-LocalSend is an open-source project, and we welcome contributions from anyone who is interested in helping improve the app. Whether you're a developer, a translator, or a documentation writer, there are many ways to get involved.
+# Contributing to LocalFlow
 
-LocalSend disallows AI generated contributions unless:
+LocalFlow is a fork of [LocalSend](https://github.com/localsend/localsend). Its goal is to make interaction between devices, and the tasks on those devices, as fast as possible. Any implementation is welcome when it serves that goal, including an unusual one.
+
+This repository stays a fork. An update from upstream follows [FORK.md](FORK.md).
+
+LocalFlow disallows AI generated contributions unless:
 
 - they are bug fixes or
 - very small or
 - you prove your expertise in your field
 
-## Getting Started
+## What is accepted
 
-If you're interested in contributing code to LocalSend, you'll need to follow these steps:
+Commits are accepted only at the flow level, and they must follow [FORK.md](FORK.md).
+
+- New UI and logic go in `app/lib/flow/`.
+- A touch of an upstream file is a short hook with a `// [FLOW]` comment at the point of divergence. When a widget or a single field is enough, that is what goes in `flow/`.
+- Add a row to the hook table in [FORK.md](FORK.md) for every upstream file you touch.
+- A change on the `localsend_app` level with no flow hook is rejected.
+- Protocol, crypto, the HTTP server, discovery, and other direct code changes belong in the [LocalSend](https://github.com/localsend/localsend) repository. Security fixes belong there too.
+- A user-visible fork change gets a section in `app/lib/flow/CHANGELOG.md`. The heading is the upstream version plus `flow-N`, as in `1.19.2 flow-1`. The settings screen shows `(fN)` for the highest such section.
+
+## Repository
+
+| Path | What it is |
+| --- | --- |
+| `app/` | Flutter app. Fork UI and logic live in `app/lib/flow/`. |
+| `packages/localsend_isolates/` | Dart isolate layer and the Flutter Rust bridge. |
+| `packages/core/` | Rust protocol, HTTP, crypto, WebRTC. |
+| `cli/` | Rust terminal client. |
+| `server/` | WebRTC signaling server. |
+
+The app depends only on `localsend_isolates`. Heavy networking runs off the main isolate. State management is Refena (`app/lib/provider/`).
 
 ## Run
 
-After you have installed [Flutter](https://flutter.dev), then you can start this app by typing the following commands:
+Install [Flutter](https://flutter.dev) through [fvm](https://fvm.app) at the version in [.fvmrc](.fvmrc), and install [Rust](https://www.rust-lang.org/tools/install).
+
+The same Flutter version is pinned in `.fvmrc`, `.github/workflows/ci.yml`, `app/pubspec.yaml`, and the `support/submodules/flutter` submodule. Use `fvm flutter` and `fvm dart`. The system-wide toolchain does not match this pin.
+
+From `app/`:
 
 ```shell
-cd app
-flutter pub get
-dart run build_runner build -d
-flutter run
+fvm flutter pub get
+fvm dart run build_runner build
+fvm flutter run
 ```
 
-## Translation
+`build_runner` generates `dart_mappable`, `freezed`, `flutter_gen`, and `mockito`. Run it again when a `FavoriteDevice` field or another mapped model changes. Run it on the whole `app/` tree. A narrow `--build-filter` makes build_runner delete the other generated files. If `app/test/mocks.mocks.dart` comes back wrapped at 80 columns, restore that file.
 
-You can help in translating this app to other languages!
+## Checks
 
-1. Fork this repository
-2. Choose one
-   - Add missing translations in existing languages: Only update `_missing_translations_<locale>.json` in [assets/i18n](https://github.com/localsend/localsend/tree/main/app/assets/i18n)
-   - Fix existing translations: Update `<locale>.json` in [assets/i18n](https://github.com/localsend/localsend/tree/main/app/assets/i18n)
-   - Add new languages: Create a new file, see also: [locale codes](https://saimana.com/list-of-country-locale-code/).
-3. Optional: Re-run this app
-   1. Run `cd app` to enter the app directory.
-   2. Make sure you have [run](#run) this app once.
-   3. Update translations via `flutter pub run slang`
-   4. Run the app via `flutter run`
-4. Open a pull request
+CI runs these from `app/`. Generated code under `lib/gen` is deleted before the format check, so it is not format-checked.
 
-**_Take note:_ Fields decorated with `@` are not meant to be translated, they are not used in the app in any way, being merely informative text about the file or to give context to the translator.**
+```shell
+fvm dart format --set-exit-if-changed lib test
+fvm flutter analyze
+fvm flutter test
+```
 
-Thanks to all [translators](https://github.com/localsend/localsend/tree/main/app/lib/pages/about/translators.dart)!
+Formatting is 150 columns (`page_width: 150` in `app/analysis_options.yaml`, `trailing_commas: preserve`). Format with `fvm dart format`. A tool that rewraps at 80 columns creates noise.
 
-## Contributing Guidelines
+Flow tests live in `app/test/flow/`. A single file:
 
-Before you submit a pull request to LocalSend, please ensure that you have followed these guidelines:
+```shell
+fvm flutter test test/flow/favorite_flow_test.dart
+```
 
-- Code should be well-documented and formatted according to the [Dart Style Guide](https://dart.dev/guides/language/effective-dart/style).
-- All changes should be covered by tests.
-- Commits should be well-written and descriptive, with a clear summary of the changes made and any relevant context.
-- Pull requests should target the `main` branch and include a clear summary of the changes made.
+Rust, from `packages/core`, always with `--features full`. A bare `cargo check` fails there because modules are declared while their dependencies are optional.
 
-## Bug Reports and Feature Requests
+```shell
+cargo test --features full
+cargo clippy --features full
+```
 
-If you encounter a bug in LocalSend or have a feature request, please submit an issue to the [issue tracker](https://github.com/localsend/localsend/issues). Please be sure to provide a clear description of the problem or feature request, along with any relevant context or steps to reproduce the issue.
+`cargo check` is enough for `packages/localsend_isolates/rust`, `server`, and `cli`.
 
-## Security Issues
+Regenerate the Flutter Rust bridge from `packages/localsend_isolates/` when its Rust API changes:
 
-If you discover a security issue in LocalSend, please do not submit an issue to the public issue tracker. Instead, please email us directly at [support@localsend.org](mailto:support@localsend.org) so that we can address the issue as quickly and effectively as possible.
+```shell
+flutter_rust_bridge_codegen generate
+```
+
+That command can rewrap `app/test/mocks.mocks.dart` at 80 columns. Restore the file if it shows up in the diff.
+
+## Translations
+
+Upstream strings stay in `app/assets/i18n/`. Leave that JSON as LocalSend left it. A correction or a new language for those strings belongs in the [LocalSend](https://github.com/localsend/localsend) repository. Fields decorated with `@` are notes for translators. The app does not use them.
+
+Fork phrases are Dart, and a missing phrase falls back to English:
+
+| Copy | File |
+| --- | --- |
+| Flow editor and receive panels | `app/lib/flow/favorites/flow_labels.dart` |
+| About description | `app/lib/flow/about/flow_about_description.dart` |
+| About headings | `app/lib/flow/about/flow_about_labels.dart` |
+
+`app/lib/flow/about/flow_credits.dart` keeps the word LocalSend on purpose. The brand script does not rewrite it. The teal color preset keeps the name LocalSend through `upstreamAppName`.
+
+After slang regenerates strings, rewrite the visible app name. From `app/`:
+
+```shell
+fvm dart run slang
+fvm dart run lib/flow/brand/apply_flow_brand.dart
+```
+
+`slang_build_runner` is disabled. The script rewrites the generated `LocalSend` token, including the Persian, Malayalam, and Bengali spellings, and forces every `appName` to LocalFlow. Running it again changes nothing.
+
+## Pull requests
+
+- Target `main`.
+- Describe what the change does for a transfer or a task on the device.
+- Cover the change with tests.
+- Keep a hook short, and list it in [FORK.md](FORK.md).
+
+## Bug reports
+
+Fork behavior (favorites, flows, device color, theme, font, quick save, the action after a file is saved) goes to the [issue tracker](https://github.com/rn-pn-sn/localsend-flow/issues). Include the platform, the app version with its `(fN)` mark, and the steps that show the problem.
+
+A failure that also happens on LocalSend (discovery, the protocol, a transfer with no flow involved) goes to the [LocalSend issue tracker](https://github.com/localsend/localsend/issues).
+
+## Security
+
+Report a security issue to LocalSend at [support@localsend.org](mailto:support@localsend.org). Do not open a public issue. The fix belongs in the [LocalSend](https://github.com/localsend/localsend) repository.
 
 ## Distribution
 
-Git based distribution:
+Builds of this fork are published on the [releases page](https://github.com/rn-pn-sn/localsend-flow/releases): Windows EXE and portable ZIP, macOS DMG, Linux TAR, DEB, and AppImage, and an Android APK.
 
-| Channel        | Repository          | Maintainer                                         |
-|----------------|---------------------|----------------------------------------------------|
-| [Winget][]     | [Winget Repo][]     | [@sitiom][], [@Tienisto], Github Actions           |
-| [Scoop][]      | [Scoop Repo][]      | [@sitiom][], [@Tienisto], Github Actions           |
-| [Chocolatey][] | [Chocolatey Repo][] | [@brogers5][]                                      |
-| [Homebrew][]   | [Homebrew Repo][]   | [@Tienisto][], Homebrew autobump                    |
-| Homebrew (`localsend-cli`) | [Homebrew CLI Repo][] | [@ShlomoCode][], Homebrew autobump |
-| [Flathub][]    | [Flathub Repo][]    | [@proletarius101][], [@Tienisto][], Github Actions |
-| [AUR][]        | [AUR Repo][]        | [@Nixuge][]                                        |
-| [Nixpkgs][]    | [Nixpkgs Repo][]    | [@sikmir][], [@linsui][]                           |
-| [F-Droid][]    | [F-Droid Repo][]    | [@linsui][], [@Tienisto][], [F-Droid CI][]         |
-| [Snap][]       | [Snap Repo][]       | [@thatLeaflet][]                                   |
+Store and package-manager listings (Winget, Scoop, Chocolatey, Homebrew, Flathub, AUR, Nixpkgs, F-Droid, Snap, Play, App Store, Amazon) ship LocalSend. They are maintained upstream. See the [LocalSend distribution table](https://github.com/localsend/localsend/blob/main/CONTRIBUTING.md#distribution).
 
-[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LocalSend/LocalSend
-[winget repo]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LocalSend/LocalSend
-[scoop]: https://scoop.sh/#/apps?s=0&d=1&o=true&q=localsend&id=fb88113be361ca32c0dcac423cb4afdeda0b0c66
-[scoop repo]: https://github.com/ScoopInstaller/Extras/blob/master/bucket/localsend.json
-[chocolatey]: https://community.chocolatey.org/packages/localsend
-[chocolatey repo]: https://github.com/brogers5/chocolatey-package-localsend/tree/main
-[homebrew]: https://formulae.brew.sh/cask/localsend
-[homebrew repo]: https://github.com/Homebrew/homebrew-cask/blob/master/Casks/l/localsend.rb
-[homebrew cli repo]: https://github.com/Homebrew/homebrew-core/blob/main/Formula/l/localsend-cli.rb
-[flathub]: https://flathub.org/apps/details/org.localsend.localsend_app
-[flathub repo]: https://github.com/flathub/org.localsend.localsend_app
-[aur]: https://aur.archlinux.org/packages/localsend-bin
-[aur repo]: https://aur.archlinux.org/localsend-bin.git
-[nixpkgs]: https://search.nixos.org/packages?show=localsend
-[nixpkgs repo]: https://github.com/NixOS/nixpkgs/blob/master/pkgs/applications/networking/localsend/default.nix
-[f-droid]: https://f-droid.org/packages/org.localsend.localsend_app
-[f-droid repo]: https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/org.localsend.localsend_app.yml
-[snap]: https://snapcraft.io/localsend
-[snap repo]: https://github.com/localsend/snap
+## Maintainer notes
 
-Manual distribution:
+### Release
 
-| Channel        | Maintainer                               |
-|----------------|------------------------------------------|
-| [App Store][]  | [@Tienisto](https://github.com/Tienisto) |
-| [Play Store][] | [@Tienisto](https://github.com/Tienisto) |
-| [Amazon][]     | [@Tienisto](https://github.com/Tienisto) |
+The version string must match in all three places. CI fails on a mismatch.
 
-[app store]: https://apps.apple.com/us/app/localsend/id1661733229
-[play store]: https://play.google.com/store/apps/details?id=org.localsend.localsend_app
-[amazon]: https://www.amazon.com/dp/B0BW6MP732
+- `version` in `app/pubspec.yaml` (the `+build` suffix is local)
+- `#define MyAppVersion` in `support/scripts/compile_windows_exe-inno.iss`
+- `version` in `cli/Cargo.toml`
 
-Binary distribution:
+Add the fork section to `app/lib/flow/CHANGELOG.md` before tagging.
 
-| Type        | Maintainer    | Credits                      |
-|-------------|---------------|------------------------------|
-| Windows ZIP | [@Tienisto][] |                              |
-| MSIX        | [@Tienisto][] |                              |
-| EXE         | [@Tienisto][] |                              |
-| APK         | [@Tienisto][] |                              |
-| TAR         | [@Tienisto][] |                              |
-| DEB         | [@Tienisto][] |                              |
-| AppImage    | [@Tienisto][] | [@TheGB0077][]               |
-| DMG         | [@Tienisto][] |                              |
+Start **Release Draft** from the Actions tab: https://github.com/rn-pn-sn/localsend-flow/actions/workflows/release.yml
 
-[@Tienisto]: https://github.com/Tienisto
-[@ShlomoCode]: https://github.com/ShlomoCode
-[@TheGB0077]: https://github.com/TheGB0077
-[@sitiom]: https://github.com/sitiom
-[@Nixuge]: https://github.com/Nixuge
-[@proletarius101]: https://github.com/proletarius101
-[@brogers5]: https://github.com/brogers5
-[@sikmir]: https://github.com/sikmir
-[@linsui]: https://github.com/linsui
-[@thatLeaflet]: https://github.com/thatLeaflet
-[F-Droid CI]: https://gitlab.com/fdroidci
+Linux ARM64 jobs use `ubuntu-22.04-arm` and clone the pinned Flutter SDK, because Flutter does not publish Linux ARM64 binaries.
 
-TODO:
+### Bump Flutter
 
-You can help in publishing LocalSend on more platforms. Please create an issue to notify us!
+To move the pin to a new version, update all four places:
 
-- Traditional Linux distributions (Debian, Fedora, etc.)
-- (Your idea here)
+1. `fvm use <version>` (writes `.fvmrc`)
+2. The submodule:
+   1. `git submodule update --init`
+   2. `cd support/submodules/flutter`
+   3. `git fetch`
+   4. `git checkout <version>`
+   5. `cd ../../..`
+   6. `git add support/submodules/flutter`
+3. `FLUTTER_VERSION` in `.github/workflows/ci.yml` (the build workflows pin the same value)
+4. The `flutter` constraint in `app/pubspec.yaml`
 
-## Notes
+### Release APK signing
 
-Useful notes.
-
-### Compile production APK
-
-You will need the signing keys to generate an APK.
-
-Either generate one or use the debug signing options:
+A store-signed APK needs the release keystore. A local release build can use the debug key. In `app/android/app/build.gradle`:
 
 ```groovy
-// File: android/app/build.gradle
 buildTypes {
   release {
-    signingConfig signingConfigs.debug // using debug signing
+    signingConfig signingConfigs.debug
   }
 }
 ```
 
-### Bump Flutter
+Leave `namespace`, `applicationId` (`org.localsend.localsend_flow`), and `compileSdkVersion` as this fork set them. [FORK.md](FORK.md) lists the files to keep on a merge.
 
-Suppose we want to update flutter to `3.41.9`:
+### Update from upstream
 
-1. Update flutter from fvm: `fvm use 3.41.9`
-2. Update flutter from submodule:
-   1. `git submodule update --init`
-   2. `cd support/submodules/flutter`
-   3. `git fetch`
-   4. `git checkout 3.41.9`
-   5. `cd ../../..`
-   6. `git add support/submodules/flutter`
-3. Update flutter constraints:
-   1. In CI: `.github/workflows/ci.yml`
-   2. In pubspec: `pubspec.yaml`
-
-### Release
-
-Make sure to set up the self-hosted runner to compile arm64 linux binaries.
-
-To set up the runner, follow the following instructions:
-
-Install Flutter
-
-```bash
-sudo apt install git
-git clone https://github.com/flutter/flutter.git $HOME/flutter
-nano $HOME/.bashrc
-```
-
-Add the following to the end of the file:
-
-```bash
-export PATH="$PATH:$HOME/flutter/bin"
-```
-
-Restart the terminal.
-
-```bash
-flutter doctor
-```
-
-Next, follow the instructions to set up the GitHub runner.
-
-Start the "Release Draft" workflow from the "Actions" tab: https://github.com/localsend/localsend/actions/workflows/release.yml
-
-Finally, compile binaries not yet supported by the pipeline.
+Follow [FORK.md](FORK.md): merge, check every `// [FLOW]` against the hook table, and keep the hook. Take the rest of a conflicted hunk from upstream. Then regenerate mappers or translations when that file says to.
