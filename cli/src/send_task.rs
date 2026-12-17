@@ -420,6 +420,7 @@ mod tests {
                 port: 53317,
                 protocol: ProtocolType::Http,
                 download: false,
+                color: None, // [FLOW]
             },
             files: HashMap::new(),
         };

@@ -96,6 +96,7 @@ mod tests {
                 fingerprint: fingerprint.to_string(),
                 channel: channel.clone(),
                 download: false,
+                color: None, // [FLOW]
             },
             confirmed: true,
             verified: true,

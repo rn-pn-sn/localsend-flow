@@ -197,6 +197,7 @@ pub(super) fn device_confirmed(
             protocol: info.protocol,
         }),
         download: info.download,
+        color: info.color, // [FLOW]
     };
     let discovery = discovery.clone();
     tokio::spawn(async move {
@@ -224,6 +225,7 @@ mod tests {
                 protocol: ProtocolType::Https,
             }),
             download: false,
+            color: None, // [FLOW]
         }
     }
 

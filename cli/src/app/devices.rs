@@ -218,6 +218,7 @@ mod tests {
                 fingerprint: "tomato".to_string(),
                 channel: channel("192.168.0.10"),
                 download: false,
+                color: None, // [FLOW]
             },
             confirmed: true,
             verified: true,

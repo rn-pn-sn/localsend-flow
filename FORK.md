@@ -48,6 +48,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `packages/localsend_isolates/lib/src/task/server/http_server.dart` | Passes `color` into the server and can update it while the server is running. |
 | `packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart` | Starts the server with `deviceColor` and applies later changes without a restart. |
 | `packages/core` v2 announce and register DTOs | Optional `color` (ARGB `u32`, `camelCase`). Omitted when unset. Missing JSON reads as none. WebRTC signaling does not carry it. Marked in `dto.rs`, `dto_v2.rs`, `client/mod.rs`, `server/mod.rs`, `v2.rs`, `v3.rs`, `state.rs`, `discovery/mod.rs`, `discovery/store.rs`, `model/discovery.rs`, `multicast/mod.rs`, `examples/stress_send.rs`, and `packages/core/tests/`. |
+| `cli/` | The CLI announces no highlight. `color` is none on its register, client info, and multicast device. An inbound register keeps the color the peer sent. |
 | `app/lib/pages/tabs/send_tab_vm.dart` | The explicit fade into an existing session keeps the page name and paints the LocalFlow grid behind the route. |
 | `app/lib/pages/home_page.dart` | The page sits on the LocalFlow grid. The drop cover uses the page color when the scaffold is transparent. The rail title is LocalFlow. |
 | `app/lib/provider/animation_provider.dart` | Default route transitions paint the LocalFlow grid and keep the page name. |

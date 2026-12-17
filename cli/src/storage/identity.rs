@@ -7,7 +7,7 @@ use localsend::http::server::TlsConfig;
 use localsend::http::state::ClientInfo;
 use localsend::model::discovery::DeviceType;
 use localsend::model::discovery::{PROTOCOL_VERSION_V2, ProtocolType};
-use localsend::multicast::MulticastDevice;
+use localsend::multicast::{AnnouncedColor, MulticastDevice};
 use std::path::Path;
 
 /// This device's identity: a self-signed certificate whose SHA-256
@@ -112,6 +112,7 @@ impl Identity {
             device_model: Some("CLI".to_string()),
             device_type: Some(DeviceType::Headless),
             token: self.fingerprint.clone(),
+            color: None, // [FLOW]
         }
     }
 
@@ -125,6 +126,7 @@ impl Identity {
             port: self.port,
             protocol: ProtocolType::Https,
             download: false,
+            color: None, // [FLOW]
         }
     }
 
@@ -138,6 +140,7 @@ impl Identity {
             port: self.port,
             protocol: ProtocolType::Https,
             download: false,
+            color: AnnouncedColor::new(None), // [FLOW]
         }
     }
 }
