@@ -22,6 +22,12 @@ class _Settings extends Fake implements SettingsState {
 
   @override
   int get port => 53317;
+
+  @override
+  bool get quickSave => false;
+
+  @override
+  bool get quickSaveFromFavorites => false;
 }
 
 class _TestSettingsService extends SettingsService {
