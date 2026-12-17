@@ -142,7 +142,7 @@ The version string must match in all three places. CI fails on a mismatch.
 - `#define MyAppVersion` in `support/scripts/compile_windows_exe-inno.iss`
 - `version` in `cli/Cargo.toml`
 
-Add the fork section to `app/lib/flow/CHANGELOG.md` before tagging. The GitHub tag and draft name are `vX.Y.Z-fN`, where `N` is the highest `flow-N` of that version. Asset file names stay `X.Y.Z`.
+Add the fork section to `app/lib/flow/CHANGELOG.md` before tagging. The GitHub tag and draft name are `vX.Y.Z-fN`, where `N` is the highest `flow-N` of that version. Release files are named `LocalFlow-X.Y.Z-fN-...` and `LocalFlow-CLI-X.Y.Z-fN-...`.
 
 Start **Release Draft** from the Actions tab: https://github.com/rn-pn-sn/localsend-flow/actions/workflows/release.yml
 
