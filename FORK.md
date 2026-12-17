@@ -83,7 +83,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `app/macos/Runner/Base.lproj/MainMenu.xib` | Menu and window titles are LocalFlow. |
 | `support/scripts/compile_windows_exe-inno.iss` | Installer name is LocalFlow. AppId stays. Uninstall also removes a LocalSend startup value and Send To shortcut. |
 | `support/build/msix/content/AppxManifest.xml` | Display name, tile, startup task, and share description are LocalFlow. Identity Name stays LocalSend.App. |
-| `packages/core/assets/web/` | Browser page title and heading are LocalFlow. |
+| `packages/core/assets/web/` | Browser page title and heading are LocalFlow. `v2_web_download.rs` expects that name. |
 | `app/android/app/build.gradle` | `namespace` and `applicationId` are `org.localsend.localsend_flow`. `compileSdkVersion` is 37. Leave this file on a merge. |
 | `app/android/build.gradle` | `compileSdkVersion` is 37. Leave this file on a merge. |
 | `app/android/app/src/profile/AndroidManifest.xml` | Package is `org.localsend.localsend_flow`. |

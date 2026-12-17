@@ -184,18 +184,22 @@ void main() {
   });
 
   test('opening a received file uses its folder, not the settings default', () {
+    final photo = p.join('Photos', 'photo.jpg');
+    final doc = p.join('Docs', 'a.txt');
+    final olderPath = p.join('Downloads', 'old.txt');
+
     expect(folderOfSavedFile(null), isNull);
     expect(folderOfSavedFile(''), isNull);
     expect(folderOfSavedFile('content://media/1'), isNull);
-    expect(folderOfSavedFile(r'C:\Photos\photo.jpg'), r'C:\Photos');
-    expect(folderOfSavedFiles([null, r'D:\Docs\a.txt']), r'D:\Docs');
+    expect(folderOfSavedFile(photo), p.dirname(photo));
+    expect(folderOfSavedFiles([null, doc]), p.dirname(doc));
     expect(folderOfSavedFiles(const [null]), isNull);
 
     final message = _history(path: null, isMessage: true);
-    final flowFile = _history(path: r'C:\Photos\photo.jpg');
-    final older = _history(path: r'C:\Downloads\old.txt');
+    final flowFile = _history(path: photo);
+    final older = _history(path: olderPath);
 
-    expect(latestReceivedFolder([message, flowFile, older]), r'C:\Photos');
+    expect(latestReceivedFolder([message, flowFile, older]), p.dirname(photo));
     expect(latestReceivedFolder([message]), isNull);
   });
 
