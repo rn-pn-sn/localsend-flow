@@ -7,9 +7,9 @@ import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
-import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/provider/selection/selected_receiving_files_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/favorites.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 /// Panels for each flow, then the usual save. Each panel accepts. Decline stays centered underneath.
@@ -48,13 +48,20 @@ class ReceiveFlowChoice extends StatelessWidget {
           saveToGallery: session?.saveToGallery ?? false,
           fileNames: selectedFiles.values,
         );
-        if (duplicate != null) {
-          await showReceiveFlowDuplicateDialog(context, duplicate);
-          if (context.mounted) {
-            onDecline();
-          }
+        if (!context.mounted) {
           return;
         }
+        if (duplicate != null) {
+          await showReceiveFlowDuplicateDialog(context, duplicate);
+          if (!context.mounted) {
+            return;
+          }
+          onDecline();
+          return;
+        }
+      }
+      if (!context.mounted) {
+        return;
       }
       applyReceiveFlowChoice(context.ref, flow);
       onAccept();

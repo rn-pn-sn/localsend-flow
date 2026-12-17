@@ -62,8 +62,7 @@ String flowActionCaption(String? action) {
 Future<void> loadFlowActionIcons(List<FavoriteDevice> favorites) async {
   final actions = <String>{
     for (final device in favorites)
-      for (final flow in device.flows)
-        ?favoriteFlowAction(flow.action),
+      for (final flow in device.flows) ?favoriteFlowAction(flow.action),
   };
   if (actions.isEmpty) {
     return;

@@ -94,8 +94,7 @@ BEGIN
             VALUE "FileDescription", "LocalFlow" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "localsend_app" "\0"
-            // [FLOW]
-            VALUE "LegalCopyright", "Copyright (C) 2022-2026 STE1NER" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2022-2026 Tien Nam Do" "\0"
             VALUE "OriginalFilename", "localsend_app.exe" "\0"
             VALUE "ProductName", "LocalFlow" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

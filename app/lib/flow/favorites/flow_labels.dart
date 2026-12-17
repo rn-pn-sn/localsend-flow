@@ -89,9 +89,6 @@ class _Partial {
     this.clearFilter,
     this.filterDuplicate,
     this.quickSaveHint,
-    this.action,
-    this.clearAction,
-    this.actionFailed,
     this.passReceivedFile,
     this.rejectDuplicates,
     this.duplicateBlocked,
@@ -111,9 +108,6 @@ class _Partial {
   final String? clearFilter;
   final String? filterDuplicate;
   final String? quickSaveHint;
-  final String? action;
-  final String? clearAction;
-  final String? actionFailed;
   final String? passReceivedFile;
   final String? rejectDuplicates;
   final String? duplicateBlocked;
@@ -135,9 +129,9 @@ FlowLabels _merge(_Partial partial) {
     clearFilter: partial.clearFilter ?? flowLabelsEn.clearFilter,
     filterDuplicate: partial.filterDuplicate ?? flowLabelsEn.filterDuplicate,
     quickSaveHint: partial.quickSaveHint ?? flowLabelsEn.quickSaveHint,
-    action: partial.action ?? flowLabelsEn.action,
-    clearAction: partial.clearAction ?? flowLabelsEn.clearAction,
-    actionFailed: partial.actionFailed ?? flowLabelsEn.actionFailed,
+    action: flowLabelsEn.action,
+    clearAction: flowLabelsEn.clearAction,
+    actionFailed: flowLabelsEn.actionFailed,
     passReceivedFile: partial.passReceivedFile ?? flowLabelsEn.passReceivedFile,
     rejectDuplicates: partial.rejectDuplicates ?? flowLabelsEn.rejectDuplicates,
     duplicateBlocked: partial.duplicateBlocked ?? flowLabelsEn._duplicateBlocked,

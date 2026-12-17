@@ -5,7 +5,7 @@ import 'package:localsend_app/flow/about/flow_about_labels.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const flowCopyrightHolder = 'STE1NER';
+const flowCopyrightHolder = 'Tien Nam Do';
 
 const flowSourceUrl = 'https://github.com/rn-pn-sn/localsend-flow';
 
