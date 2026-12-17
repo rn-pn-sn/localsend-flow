@@ -109,6 +109,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `.github/workflows/build_windows_zip_arm64.yml` | The portable zip is unsigned. |
 | `.github/workflows/build_windows_cli_exe.yml` | The CLI executable is unsigned. |
 | `.github/workflows/release.yml` | The Windows jobs do not request an Azure token. The draft tag is `vX.Y.Z-fN`, where `N` is the highest `flow-N` of that version. Release files are `LocalFlow-X.Y.Z-fN` and `LocalFlow-CLI-X.Y.Z-fN`. |
+| `.github/release-drafter.yml` | The draft lists Full Changelog (LocalFlow) above Full Changelog (LocalSend). |
 | `.github/workflows/build_linux_deb_x64.yml` | Deb desktop file id is `org.localsend.localsend_flow.desktop`. |
 | `.github/workflows/build_linux_rpm_x64.yml` | Rpm desktop file id and `StartupWMClass` are `org.localsend.localsend_flow`. |
 | `AGENTS.md` | The SAF method channel in the architecture note is `org.localsend.localsend_flow/localsend`. |

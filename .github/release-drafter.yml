@@ -1,3 +1,4 @@
+# [FLOW] The LocalFlow changelog is listed above the LocalSend one.
 template: |
   ### Summary
   
@@ -7,4 +8,6 @@ template: |
   
   $CHANGES
 
-  [Full Changelog](https://github.com/localsend/localsend/blob/main/app/assets/CHANGELOG.md)
+  [Full Changelog (LocalFlow)](https://github.com/rn-pn-sn/localsend-flow/blob/main/app/lib/flow/CHANGELOG.md)
+
+  [Full Changelog (LocalSend)](https://github.com/localsend/localsend/blob/main/app/assets/CHANGELOG.md)
