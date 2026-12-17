@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:localsend_app/flow/receive/flow_action_open_windows.dart' deferred as flow_action_windows;
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:logging/logging.dart';
-import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 
 final _logger = Logger('FlowActionOpen');
@@ -30,16 +30,9 @@ Future<bool> openFlowAction(String action, [List<String> files = const []]) asyn
       return await _openLinux(action, files);
     }
     if (checkPlatform([TargetPlatform.windows])) {
-      if (!File(action).existsSync()) {
-        return false;
-      }
-      if (files.isEmpty) {
-        // ShellExecute launches an executable and opens any other file with its default app.
-        final result = await OpenFile.open(action);
-        return result.type == ResultType.done;
-      }
-      await Process.start(action, files, mode: ProcessStartMode.detached, workingDirectory: p.dirname(action));
-      return true;
+      // Loaded only on Windows: the launcher binds Win32 and must not open kernel32 on Linux tests.
+      await flow_action_windows.loadLibrary();
+      return flow_action_windows.openWindowsFlowAction(action, files);
     }
     return false;
   } catch (e, st) {
