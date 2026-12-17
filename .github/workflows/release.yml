@@ -29,36 +29,21 @@ jobs:
   build_appimage_x86_64:
     uses: ./.github/workflows/build_linux_appimage_x64.yml
 
+  # [FLOW] Windows jobs no longer sign, so they do not need the Azure OIDC token.
   build_windows_zip_x86_64:
     uses: ./.github/workflows/build_windows_zip_x64.yml
-    secrets: inherit
-    permissions:
-      id-token: write # OIDC token for Azure login
-      contents: read
 
   build_windows_zip_arm_64:
     uses: ./.github/workflows/build_windows_zip_arm64.yml
-    secrets: inherit
-    permissions:
-      id-token: write # OIDC token for Azure login
-      contents: read
 
   build_windows_exe_x86_64:
     uses: ./.github/workflows/build_windows_exe.yml
-    secrets: inherit
-    permissions:
-      id-token: write # OIDC token for Azure login
-      contents: read
 
   build_cli_linux:
     uses: ./.github/workflows/build_linux_cli.yml
 
   build_cli_windows_exe:
     uses: ./.github/workflows/build_windows_cli_exe.yml
-    secrets: inherit
-    permissions:
-      id-token: write # OIDC token for Azure login
-      contents: read
 
   release:
     needs:

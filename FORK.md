@@ -102,6 +102,12 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `packages/localsend_isolates/rust/src/api/http.rs` | A test register body includes `color`. |
 | `packages/localsend_isolates/rust/src/api/model.rs` | Mirrored register DTOs include optional `color`. |
 | `packages/localsend_isolates/rust/src/api/server.rs` | `start_server` takes `color`. `set_color` updates register responses without a restart. |
+| `.github/workflows/winget.yml` | A published release does not submit WinGet. The job does not run. Those packages stay with LocalSend. |
+| `.github/workflows/build_windows_exe.yml` | The installer is unsigned and omits the MSIX helper. |
+| `.github/workflows/build_windows_zip_x64.yml` | The portable zip is unsigned. |
+| `.github/workflows/build_windows_zip_arm64.yml` | The portable zip is unsigned. |
+| `.github/workflows/build_windows_cli_exe.yml` | The CLI executable is unsigned. |
+| `.github/workflows/release.yml` | The Windows jobs do not request an Azure token. |
 | `.github/workflows/build_linux_deb_x64.yml` | Deb desktop file id is `org.localsend.localsend_flow.desktop`. |
 | `.github/workflows/build_linux_rpm_x64.yml` | Rpm desktop file id and `StartupWMClass` are `org.localsend.localsend_flow`. |
 | `AGENTS.md` | The SAF method channel in the architecture note is `org.localsend.localsend_flow/localsend`. |

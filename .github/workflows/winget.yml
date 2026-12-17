@@ -1,7 +1,6 @@
 name: Publish to WinGet
 on:
-  release:
-    types: [released]
+  # [FLOW] A published release does not submit WinGet. Those packages stay with LocalSend.
   workflow_dispatch:
     inputs:
       release_tag:
@@ -11,6 +10,7 @@ on:
 
 jobs:
   publish:
+    if: false # [FLOW] Do not open a WinGet pull request from this fork.
     runs-on: ubuntu-latest
     environment: packaging
     steps:
