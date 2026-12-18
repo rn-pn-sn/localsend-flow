@@ -23,9 +23,13 @@ jobs:
           VERSION=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
+  # [FLOW] macos-latest is an arm64 Mac. GitHub has been cancelling those jobs
+  # before they start ("not acquired by Runner of type hosted") since the arm64
+  # pool ran short. The Intel image is a separate pool. Xcode still cross-compiles
+  # an arm64 device .app, so the IPA does not become an Intel binary.
   build_ipa:
     needs: build
-    runs-on: macos-latest
+    runs-on: macos-26-intel
 
     steps:
       - name: Checkout repository
