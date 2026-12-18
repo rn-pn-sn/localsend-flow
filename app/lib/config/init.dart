@@ -9,6 +9,7 @@ import 'package:localsend_app/config/refena.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/flow/favorites/flow_action_icon_cache.dart';
 import 'package:localsend_app/flow/font/system_font_families.dart';
+import 'package:localsend_app/flow/receive/background_receive.dart';
 import 'package:localsend_app/gen/assets.gen.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
@@ -115,6 +116,9 @@ Future<RefenaContainer> preInit(List<String> args) async {
   await initI18n();
 
   TransferNotification.init(notificationStrings);
+
+  // [FLOW] Background receive keeps the process alive. Starting here is still the foreground.
+  unawaited(restoreBackgroundReceive());
 
   bool startHidden = false;
   if (checkPlatformIsDesktop()) {

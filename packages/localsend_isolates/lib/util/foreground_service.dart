@@ -23,9 +23,13 @@ class ForegroundService {
 
   static bool _initialized = false;
   static bool _running = false;
+  static bool _transferUsingService = false;
   static DateTime? _lastUpdate;
   static String? _lastTitle;
   static String? _lastText;
+
+  /// [FLOW] While set, [stop] keeps the service and restores this quiet text.
+  static ({String title, String text})? _backgroundListen;
 
   /// The service exists on Android only. On iOS the app keeps running in the background anyway,
   /// and on desktop there is nothing to keep alive.
@@ -62,27 +66,39 @@ class ForegroundService {
     _lastText = null;
     _queue.add(() async {
       if (_running) {
+        // [FLOW] The transfer joined a service that background receive already started.
+        _transferUsingService = true;
         return;
       }
 
-      await _requestNotificationPermission();
-      _init(channelName: channelName);
+      final started = await _startNow(channelName: channelName, title: title, text: text);
+      if (started) {
+        _transferUsingService = true;
+      }
+    });
+  }
 
-      final result = await FlutterForegroundTask.startService(
-        serviceId: _serviceId,
-        serviceTypes: const [ForegroundServiceTypes.dataSync],
-        notificationTitle: title,
-        notificationText: text,
-      );
+  /// [FLOW] Pins the quiet "listening" notification, or clears it.
+  /// A null [title] releases the pin. A transfer that is already running keeps its own text
+  /// until it ends. The service stops on release only when no transfer is using it.
+  static void setBackgroundListen({required String? channelName, required String? title, required String? text}) {
+    if (!_isSupported) {
+      return;
+    }
 
-      if (result is ServiceRequestFailure) {
-        // Most likely the app was in the background (Android 12+ forbids starting a foreground
-        // service from there). Whatever the service was meant to protect is unaffected.
-        _logger.warning('Could not start the foreground service', result.error);
+    _queue.add(() async {
+      if (title == null || text == null || channelName == null) {
+        _backgroundListen = null;
+        if (_running && !_transferUsingService) {
+          await _stopNow();
+        }
         return;
       }
 
-      _running = true;
+      _backgroundListen = (title: title, text: text);
+      if (!_running) {
+        await _startNow(channelName: channelName, title: title, text: text);
+      }
     });
   }
 
@@ -127,20 +143,67 @@ class ForegroundService {
       return;
     }
 
-    _lastUpdate = null;
-    _lastTitle = null;
-    _lastText = null;
     _queue.add(() async {
       if (!_running) {
         return;
       }
 
-      _running = false;
-      final result = await FlutterForegroundTask.stopService();
-      if (result is ServiceRequestFailure) {
-        _logger.warning('Could not stop the foreground service', result.error);
+      _transferUsingService = false;
+      // [FLOW] Background receive keeps the process up and returns to the quiet text.
+      final listen = _backgroundListen;
+      if (listen != null) {
+        await _updateNow(title: listen.title, text: listen.text);
+        return;
       }
+
+      await _stopNow();
     });
+  }
+
+  static Future<bool> _startNow({required String channelName, required String title, required String text}) async {
+    await _requestNotificationPermission();
+    _init(channelName: channelName);
+
+    final result = await FlutterForegroundTask.startService(
+      serviceId: _serviceId,
+      serviceTypes: const [ForegroundServiceTypes.dataSync],
+      notificationTitle: title,
+      notificationText: text,
+    );
+
+    if (result is ServiceRequestFailure) {
+      // Most likely the app was in the background (Android 12+ forbids starting a foreground
+      // service from there). Whatever the service was meant to protect is unaffected.
+      _logger.warning('Could not start the foreground service', result.error);
+      return false;
+    }
+
+    _running = true;
+    _lastTitle = title;
+    _lastText = text;
+    return true;
+  }
+
+  static Future<void> _updateNow({required String title, required String text}) async {
+    _lastUpdate = DateTime.now();
+    _lastTitle = title;
+    _lastText = text;
+    final result = await FlutterForegroundTask.updateService(notificationTitle: title, notificationText: text);
+    if (result is ServiceRequestFailure) {
+      _logger.warning('Could not update the foreground service', result.error);
+    }
+  }
+
+  static Future<void> _stopNow() async {
+    _running = false;
+    _transferUsingService = false;
+    _lastUpdate = null;
+    _lastTitle = null;
+    _lastText = null;
+    final result = await FlutterForegroundTask.stopService();
+    if (result is ServiceRequestFailure) {
+      _logger.warning('Could not stop the foreground service', result.error);
+    }
   }
 
   static void _init({required String channelName}) {

@@ -6,6 +6,7 @@ import 'package:localsend_app/flow/brand/flow_app_name.dart';
 import 'package:localsend_app/flow/device/flow_device_color.dart';
 import 'package:localsend_app/flow/flow_version_text.dart';
 import 'package:localsend_app/flow/font/flow_font_setting.dart';
+import 'package:localsend_app/flow/receive/background_receive_setting.dart';
 import 'package:localsend_app/flow/settings/advanced_setting.dart';
 import 'package:localsend_app/flow/theme/local_flow_theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
@@ -218,6 +219,8 @@ class SettingsTab extends StatelessWidget {
                     }
                   },
                 ),
+                // [FLOW] Optional background receive. Android only.
+                if (checkPlatform([TargetPlatform.android])) const BackgroundReceiveSetting(),
                 _BooleanEntry(
                   label: t.settingsTab.receive.requirePin,
                   value: vm.settings.receivePin != null,

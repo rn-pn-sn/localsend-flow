@@ -28,6 +28,15 @@ List<String> flowSavedFilePaths(Iterable<String?> paths) {
 }
 
 _PendingFlowAction? _pending;
+bool _openFailed = false;
+
+/// Whether the latest [runPendingFlowAction] had an action that did not open.
+/// Reading it clears the flag.
+bool consumeFlowActionOpenFailed() {
+  final failed = _openFailed;
+  _openFailed = false;
+  return failed;
+}
 
 /// The action to run when [sessionId] finishes without errors, or null.
 ///
@@ -88,6 +97,7 @@ FlowActionRun? takeFlowActionToRun({required bool hasError, required bool isMess
 /// Drops a remembered action. Tests use this so cases do not share memory.
 void resetPendingFlowAction() {
   _pending = null;
+  _openFailed = false;
 }
 
 /// Opens the action chosen for [sessionId].
@@ -101,11 +111,13 @@ Future<bool> runPendingFlowAction({
   required bool isMessage,
   List<String> savedPaths = const [],
 }) async {
+  _openFailed = false;
   final run = takeFlowActionToRun(hasError: hasError, isMessage: isMessage, sessionId: sessionId);
   if (run == null) {
     return false;
   }
   final opened = await openFlowAction(run.action, run.passReceivedFile ? savedPaths : const []);
+  _openFailed = !opened;
   if (!opened) {
     _logger.warning('Could not run flow action ${run.action}');
     try {

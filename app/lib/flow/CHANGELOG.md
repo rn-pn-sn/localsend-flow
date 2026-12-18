@@ -1,3 +1,8 @@
+## 1.19.2 flow-2 (2026-12-18)
+
+- feat(android): optionally keep receiving in the background, with a notification that returns to the app and silent quick save from a favorite
+- fix(windows): starting a console program as a flow action no longer fails
+
 ## 1.19.2 flow-1 (2026-12-17)
 
 First LocalFlow release. Favorites route incoming files into named flows.

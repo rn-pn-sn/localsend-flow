@@ -153,6 +153,17 @@ class MainActivity : FlutterActivity() {
                 "appIcon" -> result.success(appIcon(call.argument<String>("package")))
                 "launchApp" -> result.success(launchApp(call.argument<String>("package"), stringList(call, "files")))
 
+                // [FLOW] Heads-up for a request that arrived while the app was in the background.
+                "showBackgroundReceiveAlert" -> {
+                    showBackgroundReceiveAlert(
+                        this,
+                        call.argument<String>("channel") ?: "",
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("body") ?: "",
+                    )
+                    result.success(null)
+                }
+
                 else -> result.notImplemented()
             }
         }

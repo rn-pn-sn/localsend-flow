@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/flow/receive/background_receive.dart';
 import 'package:localsend_app/flow/receive/flow_action.dart';
 import 'package:localsend_app/flow/receive/receive_flow.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
@@ -149,26 +150,56 @@ class ReceiveController {
       flows: senderFavorite?.flows ?? const [],
       fileNames: [for (final file in files.values) file.fileName],
     );
+    final fileNames = [for (final file in files.values) file.fileName];
+    String? duplicateName;
     if (matchedFlow != null) {
       final session = server.getState().session;
-      final duplicate = await receiveFlowDuplicateName(
+      duplicateName = await receiveFlowDuplicateName(
         flow: matchedFlow,
         sessionDirectory: session?.destinationDirectory,
         saveToGallery: session?.saveToGallery ?? false,
-        fileNames: [for (final file in files.values) file.fileName],
+        fileNames: fileNames,
       );
-      if (duplicate != null) {
+    } else if (favoriteAsksForFlow(isMessage: isMessage, hasFlows: senderFavorite?.flows.isNotEmpty == true)) {
+      quickSave = false;
+    }
+
+    // [FLOW] Android background receive accepts a favorite silently, or posts a notification.
+    final fileLabel = backgroundFileLabel(
+      isMessage: isMessage,
+      message: server.getState().session?.message,
+      names: fileNames,
+    );
+    final takeover = await takeBackgroundReceive(
+      enabled: checkPlatform([TargetPlatform.android]) && await isBackgroundReceiveEnabled(),
+      inBackground: appIsInBackground,
+      isFavorite: senderFavorite != null,
+      quickSave: quickSave,
+      duplicate: duplicateName != null,
+      matchedFlow: matchedFlow,
+      sessionId: sessionId,
+      senderAlias: server.getState().session?.senderAlias ?? event.info.alias,
+      fileLabel: fileLabel,
+      applyFlow: (flow) => applyReceiveFlowChoice(server.ref, flow),
+      accept: () => acceptFileRequest({for (final f in files.values) f.id: f.fileName}),
+      decline: declineFileRequest,
+    );
+    if (takeover.handled) {
+      return;
+    }
+    if (takeover.suppressQuickSave) {
+      quickSave = false;
+    } else if (matchedFlow != null) {
+      if (duplicateName != null) {
         // [FLOW] Reject before any byte is written. The sender sees the usual rejection.
         final context = Routerino.context;
         if (context.mounted) {
-          await showReceiveFlowDuplicateDialog(context, duplicate);
+          await showReceiveFlowDuplicateDialog(context, duplicateName);
         }
         declineFileRequest();
         return;
       }
       applyReceiveFlowChoice(server.ref, matchedFlow);
-    } else if (favoriteAsksForFlow(isMessage: isMessage, hasFlows: senderFavorite?.flows.isNotEmpty == true)) {
-      quickSave = false;
     }
 
     if (quickSave) {
@@ -449,6 +480,23 @@ class ReceiveController {
         isMessage: session.isMessageRequest,
         savedPaths: flowSavedFilePaths(session.files.values.map((file) => file.path)),
       );
+      // [FLOW] A silent background receive notifies and skips the page reset.
+      if (await finishBackgroundReceive(
+        sessionId: session.sessionId,
+        ranFlowAction: ranFlowAction,
+        hasError: hasError,
+        fileLabel: backgroundFileLabel(
+          isMessage: session.isMessageRequest,
+          message: session.message,
+          names: [for (final file in session.files.values) file.desiredName ?? file.file.fileName],
+        ),
+      )) {
+        if (!hasError) {
+          unawaited(Future<void>.delayed(Duration.zero, closeSession));
+        }
+        _logger.info('Received all files.');
+        return;
+      }
       final settings = server.ref.read(settingsProvider);
       // Only auto-close fully successful sessions: a failed file may still be
       // retried by the sender (e.g. after a checksum mismatch), which requires
