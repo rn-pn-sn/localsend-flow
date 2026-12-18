@@ -42,13 +42,14 @@ On iOS it can be used, but that is not recommended: many core features are unava
 
 My idea paid off - this project significantly sped up my interaction 🚀
 
-- Set a color for this device and for favorite devices.
+- Set a color for your device and for favorite devices.
 - Favorite devices now have flows. Each flow lets you:
   - choose a save folder
   - choose a filter that picks this flow for Quick Save
   - choose an action after the files are received (launch an app or open a file)
   - reject duplicates (files with the same name)
   - use up to 3 flows for now; let us know if you need more
+- The Android client can now receive files in the background.
 - A new LocalFlow color scheme.
 - Choose a font.
 - Other small interface changes.
