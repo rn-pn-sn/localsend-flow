@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:localsend_app/flow/brand/flow_app_name.dart';
@@ -13,9 +15,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _logger = Logger('BackgroundReceive');
 
 const _prefsKey = 'flow_background_receive';
+
+/// True once the user has turned background receive on. Read when the activity is destroyed:
+/// the server and discovery stay up, so a closed app can still take a file.
+bool _keepsProcess = false;
+
+/// Whether closing the activity should leave the process listening.
+bool backgroundReceiveKeepsProcess() => _keepsProcess;
 const _channel = MethodChannel('org.localsend.localsend_flow/localsend');
 
 final _silentSessions = <String>{};
+
+/// A tap both opens the app and dismisses the request notice. Wait long enough for that resume
+/// to land before putting the listening notice back; a swipe leaves the app in the background.
+const _restoreAfterAlert = Duration(milliseconds: 500);
+
+bool _alertDismissHandlerReady = false;
 
 /// The setting is absent until the user turns it on.
 Future<bool> isBackgroundReceiveEnabled() async {
@@ -26,24 +41,51 @@ Future<bool> isBackgroundReceiveEnabled() async {
   return prefs.getBool(_prefsKey) ?? false;
 }
 
-/// Saves the setting and starts or releases the foreground service.
-/// The service is started here, while the user is still in the app.
+/// Saves the setting. The listening notice appears later, when the app leaves the foreground.
 Future<void> setBackgroundReceiveEnabled(bool enabled) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setBool(_prefsKey, enabled);
+  _keepsProcess = enabled;
   if (enabled) {
-    holdBackgroundReceive();
+    ForegroundService.ensureNotificationPermission();
+    _armBackgroundReceive();
   } else {
-    releaseBackgroundReceive();
+    ForegroundService.setBackgroundListen(channelName: null, title: null, text: null);
   }
 }
 
-/// Starts the listening service when the setting is already on.
-/// Called during startup, while the process is still in the foreground.
+/// Arms the listening notice when the setting is already on.
+/// Called during startup, while the process is still in the foreground, so nothing is posted yet.
 Future<void> restoreBackgroundReceive() async {
-  if (await isBackgroundReceiveEnabled()) {
-    holdBackgroundReceive();
+  if (!checkPlatform([TargetPlatform.android])) {
+    return;
   }
+  _ensureAlertDismissHandler();
+  _keepsProcess = await isBackgroundReceiveEnabled();
+  if (!_keepsProcess) {
+    return;
+  }
+  ForegroundService.ensureNotificationPermission();
+  _armBackgroundReceive();
+  final state = WidgetsBinding.instance.lifecycleState;
+  if (state == AppLifecycleState.inactive || state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
+    ForegroundService.setBackgroundListenShown(true);
+  }
+}
+
+/// Posts the listening notice when focus leaves, and removes it when focus returns.
+void onBackgroundReceiveLifecycle(AppLifecycleState state) {
+  if (!checkPlatform([TargetPlatform.android])) {
+    return;
+  }
+  if (state == AppLifecycleState.detached) {
+    return;
+  }
+  final inBackground = state == AppLifecycleState.inactive || state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
+  if (!inBackground) {
+    unawaited(_cancelRequestAlert());
+  }
+  ForegroundService.setBackgroundListenShown(inBackground);
 }
 
 /// True when the app is not on screen. A missing lifecycle state counts as still in front.
@@ -112,6 +154,7 @@ Future<BackgroundReceiveTakeover> takeBackgroundReceive({
       await accept();
       return const BackgroundReceiveTakeover(handled: true);
     case BackgroundReceiveChoice.ask:
+      await ForegroundService.setBackgroundListenSuppressed(true);
       await _alert(flowLabels.backgroundIncoming(sender: senderAlias, name: fileLabel));
       return const BackgroundReceiveTakeover(suppressQuickSave: true);
   }
@@ -138,17 +181,42 @@ Future<bool> finishBackgroundReceive({
   return true;
 }
 
-void holdBackgroundReceive() {
+void _armBackgroundReceive() {
   final labels = flowLabels;
   ForegroundService.setBackgroundListen(
     channelName: labels.backgroundReceive,
-    title: flowAppName,
-    text: labels.backgroundListening,
+    title: labels.backgroundActive,
+    text: labels.backgroundOpenHint,
   );
 }
 
-void releaseBackgroundReceive() {
-  ForegroundService.setBackgroundListen(channelName: null, title: null, text: null);
+void _ensureAlertDismissHandler() {
+  if (_alertDismissHandlerReady) {
+    return;
+  }
+  _alertDismissHandlerReady = true;
+  _channel.setMethodCallHandler((call) async {
+    if (call.method == 'backgroundReceiveAlertDismissed') {
+      _restoreListeningAfterAlert();
+    }
+  });
+}
+
+void _restoreListeningAfterAlert() {
+  unawaited(_restoreListeningLater());
+}
+
+Future<void> _restoreListeningLater() async {
+  await Future<void>.delayed(_restoreAfterAlert);
+  await ForegroundService.setBackgroundListenSuppressed(false);
+}
+
+Future<void> _cancelRequestAlert() async {
+  try {
+    await _channel.invokeMethod<void>('cancelBackgroundReceiveAlert');
+  } catch (e, st) {
+    _logger.warning('Could not dismiss the request notification', e, st);
+  }
 }
 
 Future<void> _alert(String body) async {

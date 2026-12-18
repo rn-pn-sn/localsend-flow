@@ -1,6 +1,8 @@
 ## 1.19.2 flow-3 (2026-12-18)
 
+- feat: a favorite can accept a short message automatically, copying it to the clipboard with a brief notice and leaving links on the receive screen
 - feat(windows): the installer can delete its own file when setup finishes
+- fix(android): background process and notification stabilization
 
 ## 1.19.2 flow-2 (2026-12-18)
 

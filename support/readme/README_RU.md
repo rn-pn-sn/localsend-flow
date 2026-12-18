@@ -82,7 +82,7 @@ LocalFlow — специализированный форк LocalSend с бол�
 |----------------------------|----------------------------|-----------------------|-------------------|------------------|---------------|
 | ~~Winget~~                 | ~~App Store~~              | ~~Flathub~~           | ~~Play Store~~    | ~~App Store~~    | ~~Amazon~~    |
 | ~~Scoop~~                  | ~~Homebrew~~               | ~~Nixpkgs~~           | ~~F-Droid~~       |                  |               |
-| ~~Chocolatey~~             | [DMG Installer][latest]    | ~~Snap~~              | [APK][latest]     |                  |               |
+| ~~Chocolatey~~             | [DMG Installer][latest]    | ~~Snap~~              | [APK][latest]     | [IPA][latest]    |               |
 | [EXE Installer][latest]    |                            | ~~AUR~~               |                   |                  |               |
 | [Portable ZIP][latest]     |                            | [TAR][latest]         |                   |                  |               |
 |                            |                            | [DEB][latest]         |                   |                  |               |

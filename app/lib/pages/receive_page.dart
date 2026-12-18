@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/flow/favorites/favorite_color.dart';
+import 'package:localsend_app/flow/receive/message_auto_accept.dart';
 import 'package:localsend_app/flow/receive/receive_flow.dart';
 import 'package:localsend_app/flow/receive/receive_flow_choice.dart';
 import 'package:localsend_app/gen/strings.g.dart';
@@ -51,7 +52,7 @@ class ReceivePageVm {
     required this.onAccept,
     required this.onDecline,
     required this.onClose,
-  }) : isLink = message != null && !message.trim().contains(RegExp(r'\s')) && (Uri.tryParse(message.trim())?.isAbsolute ?? false);
+  }) : isLink = isReceiveMessageLink(message); // [FLOW]
 }
 
 class ReceivePage extends StatefulWidget {

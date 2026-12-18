@@ -5,6 +5,7 @@ import 'package:localsend_app/config/init_error.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/flow/brand/flow_app_name.dart';
 import 'package:localsend_app/flow/font/flow_font.dart';
+import 'package:localsend_app/flow/receive/background_receive.dart';
 import 'package:localsend_app/flow/theme/local_flow_dialog_blur.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
@@ -68,6 +69,7 @@ class LocalSendApp extends StatelessWidget {
       child: WindowWatcher(
         child: LifeCycleWatcher(
           onChangedState: (AppLifecycleState state) {
+            onBackgroundReceiveLifecycle(state);
             switch (state) {
               case AppLifecycleState.resumed:
                 ref.redux(localIpProvider).dispatch(InitLocalIpAction());
@@ -84,7 +86,10 @@ class LocalSendApp extends StatelessWidget {
               case AppLifecycleState.detached:
                 // The main isolate is only exited when all child isolates are exited.
                 // https://github.com/localsend/localsend/issues/1568
-                ref.redux(parentIsolateProvider).dispatch(IsolateDisposeAction());
+                // [FLOW] Background receive keeps the engine, so the server has to stay with it.
+                if (!backgroundReceiveKeepsProcess()) {
+                  ref.redux(parentIsolateProvider).dispatch(IsolateDisposeAction());
+                }
                 break;
               default:
                 break;

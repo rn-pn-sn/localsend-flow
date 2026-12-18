@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/favorites/favorite_auto_accept_messages.dart';
 import 'package:localsend_app/flow/favorites/favorite_color_picker.dart';
 import 'package:localsend_app/flow/favorites/favorite_delete_button.dart';
 import 'package:localsend_app/flow/favorites/favorite_flow.dart';
@@ -41,6 +42,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
   String? _error;
   String? _portError;
   int? _color;
+  bool _autoAcceptMessages = false;
   List<FavoriteFlow> _flows = const [];
   String? _flowsError;
 
@@ -51,6 +53,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
     _ipController.text = widget.prefilledDevice?.ip ?? widget.favorite?.ip ?? '';
     _aliasController.text = widget.prefilledDevice?.alias ?? widget.favorite?.alias ?? '';
     _color = widget.favorite?.color;
+    _autoAcceptMessages = widget.favorite?.autoAcceptMessages ?? false;
     _flows = widget.favorite?.flows ?? const [];
 
     ensureRef((ref) {
@@ -114,6 +117,13 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
               color: _color,
               enabled: !_fetching,
               onChanged: (color) => setState(() => _color = color),
+            ),
+            const SizedBox(height: 16),
+            // [FLOW] Short messages from this device are copied without a receive screen. A link still asks.
+            FavoriteAutoAcceptMessages(
+              value: _autoAcceptMessages,
+              enabled: !_fetching,
+              onChanged: (value) => setState(() => _autoAcceptMessages = value),
             ),
             const SizedBox(height: 16),
             // [FLOW] Named save targets for this device. A flow without a folder uses the usual destination.
@@ -223,6 +233,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                               alias: trimmedNewAlias,
                               customAlias: existingFavorite.customAlias || trimmedNewAlias != existingFavorite.alias,
                               color: _color,
+                              autoAcceptMessages: _autoAcceptMessages,
                               flows: flows,
                             ),
                           ),
@@ -271,6 +282,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                                 // [FLOW] Remember the type for the favorites tile. Editing name or IP leaves it in place via copyWith.
                                 deviceType: widget.prefilledDevice?.deviceType ?? response.body.deviceType?.toDart(),
                                 color: _color,
+                                autoAcceptMessages: _autoAcceptMessages,
                                 flows: flows,
                               ),
                             ),

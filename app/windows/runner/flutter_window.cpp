@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "flow_clipboard_notice.h"
 #include "flutter/generated_plugin_registrant.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -25,11 +26,15 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  // [FLOW] Clipboard notice is a window that does not activate the app.
+  RegisterFlowClipboardNotice(flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   return true;
 }
 
 void FlutterWindow::OnDestroy() {
+  // [FLOW] Drop the notice channel before the engine messenger goes away.
+  ResetFlowClipboardNotice();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

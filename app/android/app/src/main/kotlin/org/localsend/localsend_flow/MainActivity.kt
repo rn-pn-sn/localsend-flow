@@ -23,6 +23,7 @@ import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -42,9 +43,20 @@ private const val REQUEST_CODE_LOCAL_NETWORK = 4
 private const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 private const val API_LEVEL_ANDROID_17 = 37
 
+// [FLOW] The engine outlives the activity while background receive is on, so a swipe from recents
+// does not drop the server. The id is only used inside this process.
+private const val FLOW_ENGINE_ID = "localsend_flow_engine"
+private const val FLOW_PREFS = "FlutterSharedPreferences"
+private const val FLOW_BACKGROUND_RECEIVE_KEY = "flutter.flow_background_receive"
+
+private fun backgroundReceiveKeepsEngine(context: Context): Boolean {
+    return context.getSharedPreferences(FLOW_PREFS, Context.MODE_PRIVATE).getBoolean(FLOW_BACKGROUND_RECEIVE_KEY, false)
+}
+
 class MainActivity : FlutterActivity() {
     private var pendingResult: MethodChannel.Result? = null
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var localsendChannel: MethodChannel? = null
 
     /// share_handler drops share intents arriving via onNewIntent while the Dart side
     /// is not subscribed to its media stream yet, which happens when this singleTask
@@ -53,6 +65,32 @@ class MainActivity : FlutterActivity() {
     /// replay them through the regular plugin path.
     private val pendingShareIntents = mutableListOf<Intent>()
     private var shareIntentReady = false
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        // [FLOW] Keep the channel. A request can still arrive after the activity is gone.
+        if (!backgroundReceiveKeepsEngine(this)) {
+            localsendChannel?.let { BackgroundReceiveBridge.unbind(it) }
+            localsendChannel = null
+            FlutterEngineCache.getInstance().remove(FLOW_ENGINE_ID)
+        }
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    /// [FLOW] Reuse the engine that survived the previous close, instead of starting a second one.
+    override fun provideFlutterEngine(context: Context): FlutterEngine? {
+        return FlutterEngineCache.getInstance().get(FLOW_ENGINE_ID)
+    }
+
+    /// [FLOW] Swiping the app away must not tear down the server while background receive is on.
+    override fun shouldDestroyEngineWithHost(): Boolean {
+        return !backgroundReceiveKeepsEngine(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The cached engine is not configured again, so the new activity has to take the channel.
+        getFlutterEngine()?.let { bindLocalsendChannel(it) }
+    }
 
     override fun onNewIntent(intent: Intent) {
         if (!shareIntentReady && (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE)) {
@@ -85,10 +123,18 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(
+        FlutterEngineCache.getInstance().put(FLOW_ENGINE_ID, flutterEngine)
+        bindLocalsendChannel(flutterEngine)
+    }
+
+    private fun bindLocalsendChannel(flutterEngine: FlutterEngine) {
+        val channel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CHANNEL
-        ).setMethodCallHandler { call, result ->
+        )
+        localsendChannel = channel
+        BackgroundReceiveBridge.bind(channel)
+        channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "pickDirectory" -> {
                     pendingResult = result
@@ -156,10 +202,25 @@ class MainActivity : FlutterActivity() {
                 // [FLOW] Heads-up for a request that arrived while the app was in the background.
                 "showBackgroundReceiveAlert" -> {
                     showBackgroundReceiveAlert(
-                        this,
+                        applicationContext,
                         call.argument<String>("channel") ?: "",
                         call.argument<String>("title") ?: "",
                         call.argument<String>("body") ?: "",
+                    )
+                    result.success(null)
+                }
+
+                "cancelBackgroundReceiveAlert" -> {
+                    cancelBackgroundReceiveAlert(applicationContext)
+                    result.success(null)
+                }
+
+                // [FLOW] A short message copied without opening the activity. The same id replaces the previous notice.
+                "showClipboardNotice" -> {
+                    showClipboardNotice(
+                        applicationContext,
+                        call.argument<String>("channel") ?: "",
+                        call.argument<String>("text") ?: "",
                     )
                     result.success(null)
                 }

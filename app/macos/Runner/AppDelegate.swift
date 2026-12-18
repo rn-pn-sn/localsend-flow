@@ -254,6 +254,10 @@ class AppDelegate: FlutterAppDelegate {
             openFlowAction(call.arguments, result: result)
         case "flowActionIcon":
             result(flowActionIcon(call.arguments as! String))
+        // [FLOW] A short message copied without raising the window.
+        case "showClipboardNotice":
+            FlowClipboardNotice.shared.show(text: call.arguments as? String ?? "")
+            result(nil)
         default:
             result(FlutterMethodNotImplemented)
         }

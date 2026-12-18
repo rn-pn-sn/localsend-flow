@@ -63,6 +63,13 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
     opt: true,
     def: const [],
   );
+  static bool _$autoAcceptMessages(FavoriteDevice v) => v.autoAcceptMessages;
+  static const Field<FavoriteDevice, bool> _f$autoAcceptMessages = Field(
+    'autoAcceptMessages',
+    _$autoAcceptMessages,
+    opt: true,
+    def: false,
+  );
 
   @override
   final MappableFields<FavoriteDevice> fields = const {
@@ -75,6 +82,7 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
     #deviceType: _f$deviceType,
     #color: _f$color,
     #flows: _f$flows,
+    #autoAcceptMessages: _f$autoAcceptMessages,
   };
 
   static FavoriteDevice _instantiate(DecodingData data) {
@@ -88,6 +96,7 @@ class FavoriteDeviceMapper extends ClassMapperBase<FavoriteDevice> {
       deviceType: data.dec(_f$deviceType),
       color: data.dec(_f$color),
       flows: data.dec(_f$flows),
+      autoAcceptMessages: data.dec(_f$autoAcceptMessages),
     );
   }
 
@@ -169,6 +178,7 @@ abstract class FavoriteDeviceCopyWith<$R, $In extends FavoriteDevice, $Out>
     DeviceType? deviceType,
     int? color,
     List<FavoriteFlow>? flows,
+    bool? autoAcceptMessages,
   });
   FavoriteDeviceCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -205,6 +215,7 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
     Object? deviceType = $none,
     Object? color = $none,
     List<FavoriteFlow>? flows,
+    bool? autoAcceptMessages,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -216,6 +227,7 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
       if (deviceType != $none) #deviceType: deviceType,
       if (color != $none) #color: color,
       if (flows != null) #flows: flows,
+      if (autoAcceptMessages != null) #autoAcceptMessages: autoAcceptMessages,
     }),
   );
   @override
@@ -229,6 +241,10 @@ class _FavoriteDeviceCopyWithImpl<$R, $Out>
     deviceType: data.get(#deviceType, or: $value.deviceType),
     color: data.get(#color, or: $value.color),
     flows: data.get(#flows, or: $value.flows),
+    autoAcceptMessages: data.get(
+      #autoAcceptMessages,
+      or: $value.autoAcceptMessages,
+    ),
   );
 
   @override

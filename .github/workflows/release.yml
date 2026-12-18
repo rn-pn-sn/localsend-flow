@@ -11,6 +11,10 @@ jobs:
     uses: ./.github/workflows/build_android_apk.yml
     secrets: inherit
 
+  # [FLOW] Unsigned iOS IPA. No Apple signing secrets.
+  build_ios_ipa:
+    uses: ./.github/workflows/build_ios_ipa.yml
+
   build_tar_x86_64:
     uses: ./.github/workflows/build_linux_tar_x64.yml
 
@@ -48,6 +52,7 @@ jobs:
   release:
     needs:
       - build_apk
+      - build_ios_ipa
       - build_tar_x86_64
       - build_tar_arm_64
       - build_deb_x86_64
@@ -128,6 +133,26 @@ jobs:
           asset_path: app-x86_64-release.apk
           asset_name: LocalFlow-${{ steps.get_version.outputs.file_version }}-android-x64.apk
           asset_content_type: application/vnd.android.package-archive
+
+      # [FLOW] IPA
+      - name: Download ipa file
+        uses: actions/download-artifact@v7
+        with:
+          name: ipa-result
+          path: ipa-result
+
+      - name: Copy ipa file to root
+        run: cp ipa-result/*.ipa result.ipa
+
+      - name: Upload Release Asset
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.draft_release.outputs.upload_url }}
+          asset_path: result.ipa
+          asset_name: LocalFlow-${{ steps.get_version.outputs.file_version }}-ios.ipa
+          asset_content_type: application/octet-stream
 
       # TAR.GZ (x86_64)
       - name: Download tar.gz file

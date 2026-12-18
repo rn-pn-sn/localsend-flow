@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:localsend_app/flow/favorites/flow_labels.dart';
 import 'package:localsend_app/flow/receive/background_receive.dart';
+import 'package:localsend_app/flow/receive/clipboard_notice.dart';
 import 'package:localsend_app/flow/receive/flow_action.dart';
+import 'package:localsend_app/flow/receive/message_auto_accept.dart';
 import 'package:localsend_app/flow/receive/receive_flow.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/model/state/server/receiving_file.dart';
@@ -124,6 +126,20 @@ class ReceiveController {
         ),
       ),
     );
+
+    // [FLOW] A favorite copies a short message and skips the receive screen. A link still asks.
+    final autoMessage = server.getState().session?.message;
+    if (shouldAutoAcceptMessage(enabled: senderFavorite?.autoAcceptMessages == true, message: autoMessage)) {
+      try {
+        await Clipboard.setData(ClipboardData(text: autoMessage!));
+      } catch (e, st) {
+        _logger.warning('Could not copy an auto-accepted message', e, st);
+      }
+      final alias = server.getState().session?.senderAlias ?? event.info.alias;
+      unawaited(showClipboardNotice(flowLabels.clipboardPasted(alias: alias)));
+      await acceptFileRequest({});
+      return;
+    }
 
     server.ref
         .notifier(fileTransferProvider)

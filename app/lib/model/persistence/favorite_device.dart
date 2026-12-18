@@ -29,6 +29,9 @@ class FavoriteDevice with FavoriteDeviceMappable {
   // [FLOW] Named save targets. Empty for favorites saved before this field existed.
   final List<FavoriteFlow> flows;
 
+  // [FLOW] Copy a short message from this device without a receive screen. Off when the key is absent. A link still asks.
+  final bool autoAcceptMessages;
+
   const FavoriteDevice({
     required this.id,
     required this.fingerprint,
@@ -39,6 +42,7 @@ class FavoriteDevice with FavoriteDeviceMappable {
     this.deviceType,
     this.color,
     this.flows = const [],
+    this.autoAcceptMessages = false,
   });
 
   factory FavoriteDevice.fromValues({
@@ -49,6 +53,7 @@ class FavoriteDevice with FavoriteDeviceMappable {
     DeviceType? deviceType,
     int? color,
     List<FavoriteFlow> flows = const [],
+    bool autoAcceptMessages = false,
   }) {
     return FavoriteDevice(
       id: _uuid.v1(),
@@ -60,6 +65,7 @@ class FavoriteDevice with FavoriteDeviceMappable {
       deviceType: deviceType,
       color: color,
       flows: flows,
+      autoAcceptMessages: autoAcceptMessages,
     );
   }
 

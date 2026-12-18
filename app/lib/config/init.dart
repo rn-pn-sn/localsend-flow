@@ -117,8 +117,9 @@ Future<RefenaContainer> preInit(List<String> args) async {
 
   TransferNotification.init(notificationStrings);
 
-  // [FLOW] Background receive keeps the process alive. Starting here is still the foreground.
-  unawaited(restoreBackgroundReceive());
+  // [FLOW] Background receive keeps the process alive. The notice appears when focus leaves.
+  // Awaited so a close during startup still knows whether the server must stay up.
+  await restoreBackgroundReceive();
 
   bool startHidden = false;
   if (checkPlatformIsDesktop()) {

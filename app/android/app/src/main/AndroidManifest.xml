@@ -100,6 +100,16 @@
             </intent-filter>
         </service>
 
+        <!-- [FLOW] Small icon for the foreground-service notification. Adaptive icons do not draw there. -->
+        <meta-data
+            android:name="org.localsend.localsend_flow.notification_icon"
+            android:resource="@mipmap/ic_launcher_monochrome" />
+
+        <!-- [FLOW] Fired when the request heads-up is swiped away. -->
+        <receiver
+            android:name=".BackgroundReceiveAlertReceiver"
+            android:exported="false" />
+
         <!-- Foreground service showing the receive progress.
              Warning: the name is defined by flutter_foreground_task and must not be changed. -->
         <service

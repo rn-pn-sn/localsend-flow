@@ -48,6 +48,13 @@ void main() {
     );
   });
 
+  test('the listening notice says the app is active and can be opened', () {
+    expect(flowLabelsEn.backgroundActive, 'LocalFlow is active');
+    expect(flowLabelsEn.backgroundOpenHint, 'Tap the notification to open it');
+    expect(flowLabelsFor(AppLocale.ru).backgroundActive, 'LocalFlow активен');
+    expect(flowLabelsFor(AppLocale.ru).backgroundOpenHint, 'Нажмите уведомление, чтобы открыть его');
+  });
+
   test('a notification label uses the file name, the message, or a count', () {
     expect(backgroundFileLabel(isMessage: false, message: null, names: const ['a.jpg']), 'a.jpg');
     expect(backgroundFileLabel(isMessage: true, message: 'hello', names: const []), 'hello');
@@ -76,6 +83,8 @@ void main() {
       expect(labels.backgroundReceive, isNot(flowLabelsEn.backgroundReceive), reason: locale.name);
       expect(labels.backgroundReceiveDescription, isNot(flowLabelsEn.backgroundReceiveDescription), reason: locale.name);
       expect(labels.backgroundListening, isNot(flowLabelsEn.backgroundListening), reason: locale.name);
+      expect(labels.backgroundActive, isNot(flowLabelsEn.backgroundActive), reason: locale.name);
+      expect(labels.backgroundOpenHint, isNot(flowLabelsEn.backgroundOpenHint), reason: locale.name);
       expect(labels.actionFailed, isNot(flowLabelsEn.actionFailed), reason: locale.name);
       expect(
         labels.duplicateBlocked(name: 'x'),

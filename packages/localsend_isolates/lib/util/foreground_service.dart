@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:localsend_isolates/util/future_queue.dart';
@@ -6,7 +8,15 @@ import 'package:logging/logging.dart';
 final _logger = Logger('ForegroundService');
 
 const _channelId = 'localsend_foreground_service';
+
+/// Separate from [_channelId]. That channel was already created at low importance, which Android
+/// will not change, and the listening notice has to peek when the app loses focus.
+const _listenChannelId = 'flow_background_active';
+
 const _serviceId = 1;
+
+/// Monochrome launcher art. The adaptive icon does not draw as a notification small icon.
+const _notificationIcon = NotificationIcon(metaDataName: 'org.localsend.localsend_flow.notification_icon');
 
 /// Notifications cannot sensibly be redrawn as often as transfer progress arrives.
 const _updateInterval = Duration(milliseconds: 500);
@@ -21,15 +31,21 @@ class ForegroundService {
     onError: (e, st) => _logger.warning('Foreground service operation failed', e, st),
   );
 
-  static bool _initialized = false;
   static bool _running = false;
   static bool _transferUsingService = false;
+  static bool _askedNotificationPermission = false;
   static DateTime? _lastUpdate;
   static String? _lastTitle;
   static String? _lastText;
 
-  /// [FLOW] While set, [stop] keeps the service and restores this quiet text.
-  static ({String title, String text})? _backgroundListen;
+  /// [FLOW] While set, [stop] keeps the service and restores this text when the notice should be showing.
+  static ({String channelName, String title, String text})? _backgroundListen;
+
+  /// [FLOW] False while the app is in front. The notice is posted only after focus leaves.
+  static bool _listenVisible = false;
+
+  /// [FLOW] True while a request heads-up is on screen, so the two notices are not shown together.
+  static bool _listenSuppressed = false;
 
   /// The service exists on Android only. On iOS the app keeps running in the background anyway,
   /// and on desktop there is nothing to keep alive.
@@ -78,9 +94,10 @@ class ForegroundService {
     });
   }
 
-  /// [FLOW] Pins the quiet "listening" notification, or clears it.
-  /// A null [title] releases the pin. A transfer that is already running keeps its own text
-  /// until it ends. The service stops on release only when no transfer is using it.
+  /// [FLOW] Pins the listening notification, or clears it.
+  /// A null [title] releases the pin. The notice stays hidden until [setBackgroundListenShown]
+  /// says the app has left the foreground, and while [setBackgroundListenSuppressed] is set.
+  /// A transfer that is already running keeps its own text until it ends.
   static void setBackgroundListen({required String? channelName, required String? title, required String? text}) {
     if (!_isSupported) {
       return;
@@ -89,17 +106,84 @@ class ForegroundService {
     _queue.add(() async {
       if (title == null || text == null || channelName == null) {
         _backgroundListen = null;
-        if (_running && !_transferUsingService) {
-          await _stopNow();
-        }
+        _listenSuppressed = false;
+        await _applyListenVisibility();
         return;
       }
 
-      _backgroundListen = (title: title, text: text);
-      if (!_running) {
-        await _startNow(channelName: channelName, title: title, text: text);
+      _backgroundListen = (channelName: channelName, title: title, text: text);
+      await _applyListenVisibility();
+    });
+  }
+
+  /// [FLOW] Shows or hides the listening notice as the app gains and loses focus.
+  /// Coming back to the foreground also ends a request-alert suppression.
+  static void setBackgroundListenShown(bool shown) {
+    if (!_isSupported) {
+      return;
+    }
+
+    _queue.add(() async {
+      _listenVisible = shown;
+      if (!shown) {
+        _listenSuppressed = false;
+      }
+      await _applyListenVisibility();
+    });
+  }
+
+  /// [FLOW] Hides the listening notice while a request heads-up is up, then brings it back.
+  /// The returned future completes once the notice has actually been removed or restored.
+  static Future<void> setBackgroundListenSuppressed(bool suppressed) {
+    if (!_isSupported) {
+      return Future<void>.value();
+    }
+
+    final done = Completer<void>();
+    _queue.add(() async {
+      try {
+        _listenSuppressed = suppressed;
+        await _applyListenVisibility();
+      } finally {
+        if (!done.isCompleted) {
+          done.complete();
+        }
       }
     });
+    return done.future;
+  }
+
+  /// [FLOW] Asks for notification permission once, while the user is still in the app.
+  static void ensureNotificationPermission() {
+    if (!_isSupported) {
+      return;
+    }
+
+    _queue.add(_requestNotificationPermission);
+  }
+
+  static Future<void> _applyListenVisibility() async {
+    final listen = _backgroundListen;
+    final show = listen != null && _listenVisible && !_listenSuppressed;
+    if (!show) {
+      if (_running && !_transferUsingService) {
+        await _stopNow();
+      }
+      return;
+    }
+
+    if (!_running) {
+      await _startNow(channelName: listen.channelName, title: listen.title, text: listen.text, headsUp: true);
+      return;
+    }
+
+    if (_transferUsingService) {
+      return;
+    }
+    if (_lastTitle == listen.title && _lastText == listen.text) {
+      return;
+    }
+    await _updateNow(title: listen.title, text: listen.text);
   }
 
   /// Updates the notification.
@@ -149,10 +233,13 @@ class ForegroundService {
       }
 
       _transferUsingService = false;
-      // [FLOW] Background receive keeps the process up and returns to the quiet text.
+      // [FLOW] Background receive keeps the process up and returns to the listening text
+      // when that notice is supposed to be on screen.
       final listen = _backgroundListen;
-      if (listen != null) {
-        await _updateNow(title: listen.title, text: listen.text);
+      if (listen != null && _listenVisible && !_listenSuppressed) {
+        if (_lastTitle != listen.title || _lastText != listen.text) {
+          await _updateNow(title: listen.title, text: listen.text);
+        }
         return;
       }
 
@@ -160,15 +247,21 @@ class ForegroundService {
     });
   }
 
-  static Future<bool> _startNow({required String channelName, required String title, required String text}) async {
+  static Future<bool> _startNow({
+    required String channelName,
+    required String title,
+    required String text,
+    bool headsUp = false,
+  }) async {
     await _requestNotificationPermission();
-    _init(channelName: channelName);
+    _configure(channelName: channelName, headsUp: headsUp);
 
     final result = await FlutterForegroundTask.startService(
       serviceId: _serviceId,
       serviceTypes: const [ForegroundServiceTypes.dataSync],
       notificationTitle: title,
       notificationText: text,
+      notificationIcon: _notificationIcon,
     );
 
     if (result is ServiceRequestFailure) {
@@ -206,19 +299,16 @@ class ForegroundService {
     }
   }
 
-  static void _init({required String channelName}) {
-    if (_initialized) {
-      return;
-    }
-    _initialized = true;
-
+  static void _configure({required String channelName, required bool headsUp}) {
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
-        channelId: _channelId,
+        channelId: headsUp ? _listenChannelId : _channelId,
         channelName: channelName,
-        channelImportance: NotificationChannelImportance.LOW,
-        priority: NotificationPriority.LOW,
+        channelImportance: headsUp ? NotificationChannelImportance.HIGH : NotificationChannelImportance.LOW,
+        priority: headsUp ? NotificationPriority.HIGH : NotificationPriority.LOW,
+        // A fresh start still peeks. Later progress updates on the same notice stay quiet.
         onlyAlertOnce: true,
+        playSound: headsUp,
       ),
       iosNotificationOptions: const IOSNotificationOptions(
         showNotification: false,
@@ -241,6 +331,10 @@ class ForegroundService {
   /// Must not overlap with another permission request: Android cancels the pending dialog and
   /// reports an empty result, which the plugin surfaces as a `PermissionRequestCancelledException`.
   static Future<void> _requestNotificationPermission() async {
+    if (_askedNotificationPermission) {
+      return;
+    }
+    _askedNotificationPermission = true;
     try {
       // Only ask while the user has not decided yet. Once permanently denied, the permission can
       // only be changed in the system settings and asking again silently resolves to denied.
