@@ -1,3 +1,7 @@
+## 1.19.2 flow-3 (2026-12-18)
+
+- feat(windows): the installer can delete its own file when setup finishes
+
 ## 1.19.2 flow-2 (2026-12-18)
 
 - feat(android): optionally keep receiving in the background, with a notification that returns to the app and silent quick save from a favorite

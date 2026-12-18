@@ -82,7 +82,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `app/macos/Runner/Info.plist` | Display name and the Send To service label are LocalFlow. The service port name stays LocalSend. |
 | `app/macos/ShareExtension/Info.plist` | Display name is LocalFlow. |
 | `app/macos/Runner/Base.lproj/MainMenu.xib` | Menu and window titles are LocalFlow. |
-| `support/scripts/compile_windows_exe-inno.iss` | Installer name is LocalFlow. AppId stays. Uninstall also removes a LocalSend startup value and Send To shortcut. |
+| `support/scripts/compile_windows_exe-inno.iss` | Installer name is LocalFlow. AppId stays. Uninstall also removes a LocalSend startup value and Send To shortcut. The last page has an optional checkbox that deletes the installer after setup exits. |
 | `support/build/msix/content/AppxManifest.xml` | Display name, tile, startup task, and share description are LocalFlow. Identity Name stays LocalSend.App. |
 | `packages/core/assets/web/` | Browser page title and heading are LocalFlow. `v2_web_download.rs` expects that name. |
 | `app/android/app/build.gradle` | `namespace` and `applicationId` are `org.localsend.localsend_flow`. `compileSdkVersion` is 37. Leave this file on a merge. |
