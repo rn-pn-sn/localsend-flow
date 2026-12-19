@@ -41,6 +41,8 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+# [FLOW] PlaySound for the clipboard notice.
+target_link_libraries(${BINARY_NAME} PRIVATE "winmm.lib")
 # C++/WinRT (winrt_ext.cpp): newer Windows SDKs require linking the WinRT
 # activation functions (RoGetActivationFactory etc.) explicitly.
 target_link_libraries(${BINARY_NAME} PRIVATE "runtimeobject.lib")

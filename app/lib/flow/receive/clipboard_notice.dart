@@ -16,6 +16,7 @@ const clipboardNoticeTimeoutMs = 4000;
 int? _linuxNoticeId;
 
 /// Shows [text] without writing it to the notification history and without opening the app.
+/// Desktop plays the system notification sound. Mobile vibrates.
 Future<void> showClipboardNotice(String text) async {
   try {
     if (Platform.isWindows) {
@@ -29,6 +30,8 @@ Future<void> showClipboardNotice(String text) async {
         'channel': flowLabels.autoAcceptMessages,
         'text': text,
       });
+    } else if (Platform.isIOS) {
+      await HapticFeedback.vibrate();
     }
   } catch (error, stack) {
     _log.warning('Could not show the clipboard notice', error, stack);
@@ -51,7 +54,7 @@ Future<void> _showLinuxNotice(String text) async {
     'LocalFlow',
     text,
     '[]',
-    '{"transient": <true>}',
+    '{"transient": <true>, "sound-name": <"message-new-instant">}',
     '$clipboardNoticeTimeoutMs',
   ]);
   if (result.exitCode != 0) {

@@ -33,8 +33,9 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `app/lib/config/init_error.dart` | The startup-error window title and report heading are LocalFlow. |
 | `app/lib/provider/persistence_provider.dart` | `flow_font_family` string. Absent means the locale font. `flow_device_color` string (decimal ARGB). Absent means this device announces no color. Save to history defaults to off when the key is absent. A saved choice stays. |
 | `app/ios/Runner/AppDelegate.swift` | `systemFontFamilies` returns `UIFont.familyNames` on the existing delegate channel. |
-| `app/lib/config/init.dart` | On Android, loads system font files before the first frame. `SyncState.deviceColor` starts from `flow_device_color`. Flow action icons are loaded before the first frame. If background receive is on, the foreground service starts while the app is still in front. |
+| `app/lib/config/init.dart` | On Android, loads system font files before the first frame. `SyncState.deviceColor` starts from `flow_device_color`. Flow action icons are loaded before the first frame. If background receive is on, the foreground service starts while the app is still in front. On Windows with LocalFlow, window size and show wait until the first opaque frame. |
 | `app/lib/pages/tabs/send_tab.dart` | Popup menu divider color comes from the LocalFlow helper. LocalSend light menus stay `Colors.teal.shade100`. A nearby tile uses the favorite color when one is saved, otherwise the color the device announced. |
+| `app/lib/pages/tabs/receive_tab.dart` | A power button on the left quits the app. Tapping the logo starts a stopped server or restarts a running one. |
 | `app/lib/pages/receive_page.dart` | The receive screen uses the favorite color when one is saved, otherwise the color the sender announced. No color leaves the page unchanged. A favorite with flows replaces Accept with a panel per flow plus the usual save. Those panels use that device color instead of the theme accent. Enter does not accept on its own. Whether a message is a link uses the shared rule in `app/lib/flow/receive/message_auto_accept.dart`. |
 | `app/lib/pages/receive_options_page.dart` | The receive options screen does not offer a folder or gallery save. The session keeps the values from settings. |
 | `app/lib/provider/network/server/controller/receive_controller.dart` | One file whose name matches a flow filter is saved into that flow when quick save is on. Several files, or no match, still ask which flow to use. A short message from a favorite with automatic acceptance is copied to the clipboard, answered with an empty accept, and does not open the receive screen or write history. A link still asks. Any other text message is unchanged. A chosen flow with an action runs it once when the session finishes without errors, and then the open-file dialog is skipped. The hook passes the saved paths; the flow passes them to the action only when `passReceivedFile` is on. A flow that rejects duplicates declines the request before any byte is written when that name is already in its folder, including an Android SAF folder. The usual save still numbers the file. On Android, with background receive on and the app not in front, a favorite whose quick-save rules match is accepted without a page, and any other request is left for the user with quick save suppressed. A silent session notifies and does not reset to the home page. |
@@ -50,7 +51,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `packages/core` v2 announce and register DTOs | Optional `color` (ARGB `u32`, `camelCase`). Omitted when unset. Missing JSON reads as none. WebRTC signaling does not carry it. Marked in `dto.rs`, `dto_v2.rs`, `client/mod.rs`, `server/mod.rs`, `v2.rs`, `v3.rs`, `state.rs`, `discovery/mod.rs`, `discovery/store.rs`, `model/discovery.rs`, `multicast/mod.rs`, `examples/stress_send.rs`, and `packages/core/tests/`. |
 | `cli/` | The CLI announces no highlight. `color` is none on its register, client info, and multicast device. An inbound register keeps the color the peer sent. |
 | `app/lib/pages/tabs/send_tab_vm.dart` | The explicit fade into an existing session keeps the page name and paints the LocalFlow grid behind the route. |
-| `app/lib/pages/home_page.dart` | The page sits on the LocalFlow grid. The drop cover uses the page color when the scaffold is transparent. The rail title is LocalFlow. |
+| `app/lib/pages/home_page.dart` | The page sits on the LocalFlow grid. The drop cover uses the page color when the scaffold is transparent. The rail title is LocalFlow. On Windows with LocalFlow, the first frame finishes deferred window placement. |
 | `app/lib/provider/animation_provider.dart` | Default route transitions paint the LocalFlow grid and keep the page name. |
 | `app/lib/provider/network/send_provider.dart` | The two fade transitions paint the LocalFlow grid and keep the page name. |
 | `app/lib/widget/dialogs/custom_bottom_sheet.dart` | The sheet uses a solid cover so a transparent LocalFlow scaffold does not leave a hole. |
@@ -64,14 +65,14 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `app/lib/util/native/context_menu_helper.dart` | The Send To shortcut is LocalFlow. Enabling deletes a shortcut left under LocalSend. |
 | `app/lib/util/native/autostart_helper.dart` | The Windows startup value is LocalFlow. Enabling deletes a value left under LocalSend. |
 | `app/lib/pages/troubleshoot_page.dart` | The Windows firewall rule name is LocalFlow. |
-| `app/android/app/src/main/AndroidManifest.xml` | Launcher and quick-tile labels are LocalFlow. A FileProvider shares a received file with the flow action app. |
+| `app/android/app/src/main/AndroidManifest.xml` | Launcher and quick-tile labels are LocalFlow. A FileProvider shares a received file with the flow action app. `VIBRATE` is declared for the clipboard notice. |
 | `app/android/app/src/main/kotlin/org/localsend/localsend_flow/MainActivity.kt` | Lists launchable apps, returns an app icon, and launches a package for a flow action. When the flow passes the received file, one file is `ACTION_VIEW` and several are `ACTION_SEND_MULTIPLE`. `childExists` reports a name already stored in a SAF folder. One channel method shows the background-receive alert. One channel method shows the short clipboard notice. |
 | `app/lib/util/native/channel/android_channel.dart` | `contentChildExists` asks that SAF query. |
 | `app/android/app/src/debug/AndroidManifest.xml` | Debug launcher label is LocalFlow Debug. |
 | `app/windows/runner/main.cpp` | Window title is LocalFlow. |
 | `app/windows/runner/flutter_window.cpp` | Registers the clipboard-notice channel. The window itself is `flow_clipboard_notice.cpp`. |
-| `app/windows/runner/CMakeLists.txt` | Builds `flow_clipboard_notice.cpp`. |
-| `app/windows/runner/flow_clipboard_notice.cpp` | A topmost tool window that does not activate the app and disappears after a few seconds. A repeat replaces the text and restarts the timer. Absent from upstream. |
+| `app/windows/runner/CMakeLists.txt` | Builds `flow_clipboard_notice.cpp` and links `winmm` so the notice can play `Notification.Default`. |
+| `app/windows/runner/flow_clipboard_notice.cpp` | A topmost tool window that does not activate the app and disappears after a few seconds. A repeat replaces the text, restarts the timer, and plays the system notification sound. Absent from upstream. |
 | `app/windows/runner/Runner.rc` | File description and product name are LocalFlow. |
 | `app/macos/Runner/Configs/AppInfo.xcconfig` | Bundle id is `org.localsend.localsend_flow`. |
 | `app/linux/my_application.cc` | Window title and application name are LocalFlow. The platform channel is `org.localsend.localsend_flow/platform`. |
@@ -82,7 +83,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `support/build/appimage/AppImageBuilder_arm_64.yml` | AppImage name is LocalFlow. The file name stays. |
 | `app/ios/Runner/Info.plist` | Display name is LocalFlow. |
 | `app/macos/Runner/AppDelegate.swift` | Calls `restoreFlowActionAccess()` at launch. Four channel cases save, forget, open, and return the icon. Open can hand the received files to the chosen app. One channel case shows the clipboard notice. |
-| `app/macos/Runner/FlowClipboardNotice.swift` | A panel that does not activate the app. A repeat replaces the text and restarts the timer. Absent from upstream. |
+| `app/macos/Runner/FlowClipboardNotice.swift` | A panel that does not activate the app. A repeat replaces the text, restarts the timer, and plays the system alert sound. Absent from upstream. |
 | `app/macos/Runner/Info.plist` | Display name and the Send To service label are LocalFlow. The service port name stays LocalSend. |
 | `app/macos/ShareExtension/Info.plist` | Display name is LocalFlow. |
 | `app/macos/Runner/Base.lproj/MainMenu.xib` | Menu and window titles are LocalFlow. |
@@ -98,7 +99,7 @@ In an original file, leave only a short hook and a `// [FLOW]` comment at the po
 | `app/macos/Runner.xcodeproj/project.pbxproj` | Share extension bundle id is `org.localsend.localsend_flow.ShareExtension`. `FlowActionAccess.swift` and `FlowClipboardNotice.swift` are Runner sources. |
 | `app/macos/Runner/FlowActionAccess.swift` | Security-scoped bookmarks for a flow action, plus open and icon. Open can hand the received files to the chosen app. Absent from upstream. |
 | `app/android/app/src/main/res/xml/flow_file_paths.xml` | `root-path` so a received file in any folder can be handed to the action app. Absent from upstream. |
-| `app/android/app/src/main/kotlin/org/localsend/localsend_flow/BackgroundReceiveNotification.kt` | High-importance notification for a request, a finished silent receive, a duplicate rejection, or a failed action. Tapping it reorders the existing activity to the front. A separate channel posts the clipboard notice on one id, with no activity intent, and removes it after a few seconds. Absent from upstream. |
+| `app/android/app/src/main/kotlin/org/localsend/localsend_flow/BackgroundReceiveNotification.kt` | High-importance notification for a request, a finished silent receive, a duplicate rejection, or a failed action. Tapping it reorders the existing activity to the front. A separate channel posts the clipboard notice on one id, with no activity intent, vibrates without sound, and removes it after a few seconds. The earlier silent channel is deleted. Absent from upstream. |
 | `app/linux/CMakeLists.txt` | `APPLICATION_ID` is `org.localsend.localsend_flow`. |
 | `app/lib/util/native/cache_helper.dart` | iOS app group is `group.org.localsend.localsend_flow`. |
 | `app/lib/util/native/platform_check.dart` | Platform channel is `org.localsend.localsend_flow/platform`. |
@@ -144,7 +145,7 @@ Own device color: `app/lib/flow/device/flow_device_color.dart`. Changing it upda
 
 Device names: `app/lib/flow/alias/random_alias.dart`.
 
-Color theme: `app/lib/flow/theme/`. The scheme, the grid, and the dialog-depth counter live there. Tests: `app/test/flow/local_flow_theme_test.dart`.
+Color theme: `app/lib/flow/theme/`. The scheme, the grid, and the dialog-depth counter live there. On Windows, LocalFlow sizes and shows the window after the first opaque frame (`windows_localflow_startup.dart`). Tests: `app/test/flow/local_flow_theme_test.dart` and `app/test/flow/windows_localflow_startup_test.dart`. Receive-tab exit and logo actions: `app/lib/flow/receive/flow_receive_exit_button.dart`, `flow_receive_logo.dart`. Tests: `app/test/flow/receive_tab_actions_test.dart`.
 
 Font: `app/lib/flow/font/`. Tests: `app/test/flow/flow_font_test.dart`. Android reads `fonts.xml` family and alias names, then registers font files the config never names (Nothing's NType and NDot). iOS uses the AppDelegate hook.
 

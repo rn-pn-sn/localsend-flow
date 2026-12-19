@@ -1,6 +1,7 @@
 #include "flow_clipboard_notice.h"
 
 #include <windows.h>
+#include <mmsystem.h>
 
 #include <flutter/encodable_value.h>
 #include <flutter/method_channel.h>
@@ -132,6 +133,7 @@ void ShowNotice(const std::string& utf8) {
   ShowWindow(g_hwnd, SW_SHOWNOACTIVATE);
   InvalidateRect(g_hwnd, nullptr, TRUE);
   SetTimer(g_hwnd, kTimerId, kTimeoutMs, nullptr);
+  PlaySoundW(L"Notification.Default", nullptr, SND_ALIAS | SND_ASYNC);
 }
 
 }  // namespace

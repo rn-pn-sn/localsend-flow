@@ -7,6 +7,7 @@ import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/flow/brand/flow_app_name.dart';
 import 'package:localsend_app/flow/theme/local_flow_background.dart';
 import 'package:localsend_app/flow/theme/local_flow_theme.dart';
+import 'package:localsend_app/flow/theme/windows_localflow_startup.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/tabs/receive_tab.dart';
@@ -70,6 +71,8 @@ class _HomePageState extends State<HomePage> with Refena {
       ref.redux(homePageControllerProvider).dispatch(ChangeTabAction(widget.initialTab));
       await postInit(context, ref, widget.appStart);
     });
+    // [FLOW] LocalFlow on Windows sizes and shows the window after this first frame.
+    scheduleWindowsLocalFlowStartup();
   }
 
   @override

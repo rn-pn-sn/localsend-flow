@@ -1,3 +1,10 @@
+## 1.19.2 flow-4 (2026-12-19)
+
+- fix(windows): LocalFlow no longer stretches the window on open
+- feat: a power button on the receive tab quits the app
+- feat: tapping the receive-tab logo starts or restarts the server
+- feat: the clipboard notice plays the system sound on desktop and vibrates on mobile
+
 ## 1.19.2 flow-3 (2026-12-18)
 
 - feat: a favorite can accept a short message automatically, copying it to the clipboard with a brief notice and leaving links on the receive screen

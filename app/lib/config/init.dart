@@ -10,6 +10,7 @@ import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/flow/favorites/flow_action_icon_cache.dart';
 import 'package:localsend_app/flow/font/system_font_families.dart';
 import 'package:localsend_app/flow/receive/background_receive.dart';
+import 'package:localsend_app/flow/theme/windows_localflow_startup.dart';
 import 'package:localsend_app/gen/assets.gen.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
@@ -149,7 +150,11 @@ Future<RefenaContainer> preInit(List<String> args) async {
     if (checkPlatformIsNotWaylandDesktop()) {
       await windowManager.setAlwaysOnTop(persistenceService.getAlwaysOnTop());
     }
-    await WindowDimensionsController(persistenceService).initDimensionsConfiguration();
+    // [FLOW] LocalFlow on Windows sizes and shows the window after the first opaque frame.
+    final deferLocalFlowPlacement = shouldDeferWindowsLocalFlowStartup(persistenceService.getColorMode());
+    if (!deferLocalFlowPlacement) {
+      await WindowDimensionsController(persistenceService).initDimensionsConfiguration();
+    }
     if (args.contains(startHiddenFlag)) {
       // keep this app hidden
       startHidden = true;
@@ -157,9 +162,13 @@ Future<RefenaContainer> preInit(List<String> args) async {
       startHidden = await isLaunchedAsLoginItem() && await getLaunchAtLoginMinimized();
     }
 
+    if (deferLocalFlowPlacement) {
+      deferWindowsLocalFlowStartup(persistence: persistenceService, startHidden: startHidden);
+    }
+
     if (startHidden) {
       unawaited(hideToTray());
-    } else {
+    } else if (!deferLocalFlowPlacement) {
       unawaited(showFromTray());
     }
 

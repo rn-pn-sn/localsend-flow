@@ -15,6 +15,7 @@ final class FlowClipboardNotice {
         label?.stringValue = text
         place(panel)
         panel.orderFrontRegardless()
+        NSSound.beep()
         hideWork?.cancel()
         let work = DispatchWorkItem { [weak panel] in
             panel?.orderOut(nil)

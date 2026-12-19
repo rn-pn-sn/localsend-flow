@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/flow/receive/flow_receive_exit_button.dart';
+import 'package:localsend_app/flow/receive/flow_receive_logo.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
@@ -82,10 +84,13 @@ class _ReceiveTabState extends State<ReceiveTab> {
                             builder: (context, ref) {
                               final animations = ref.watch(animationProvider);
                               final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                              return RotatingWidget(
-                                duration: const Duration(seconds: 15),
-                                spinning: serverState != null && animations && activeTab == HomeTab.receive,
-                                child: const LocalSendLogo(withText: false),
+                              // [FLOW] Tapping the logo starts or restarts the server.
+                              return FlowReceiveLogo(
+                                child: RotatingWidget(
+                                  duration: const Duration(seconds: 15),
+                                  spinning: serverState != null && animations && activeTab == HomeTab.receive,
+                                  child: const LocalSendLogo(withText: false),
+                                ),
                               );
                             },
                           ),
@@ -134,6 +139,8 @@ class _ReceiveTabState extends State<ReceiveTab> {
           showHistoryButton: _showHistoryButton,
           toggleAdvanced: _toggleAdvanced,
         ),
+        // [FLOW] Power button on the left quits the app.
+        const FlowReceiveExitButton(),
       ],
     );
   }

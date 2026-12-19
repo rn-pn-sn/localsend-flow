@@ -14,28 +14,35 @@ import io.flutter.plugin.common.MethodChannel
 
 private const val alertChannelId = "flow_background_receive"
 private const val alertNotificationId = 2101
-private const val clipboardChannelId = "flow_clipboard_notice"
+private const val clipboardChannelId = "flow_clipboard_notice_v2"
+private const val clipboardChannelIdLegacy = "flow_clipboard_notice"
 private const val clipboardNotificationId = 2102
 private const val clipboardTimeoutMs = 4_000L
 
 private val clipboardHandler = Handler(Looper.getMainLooper())
 private var clipboardDismiss: Runnable? = null
 
-/// A silent notice that replaces itself and disappears after a few seconds. Tapping it does not open the app.
+/// A notice that vibrates, replaces itself, and disappears after a few seconds. Tapping it does not open the app.
 fun showClipboardNotice(context: Context, channelName: String, text: String) {
     val manager = context.getSystemService(NotificationManager::class.java) ?: return
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(clipboardChannelId) == null) {
-        val channel = NotificationChannel(clipboardChannelId, channelName, NotificationManager.IMPORTANCE_HIGH)
-        channel.setSound(null, null)
-        channel.enableVibration(false)
-        channel.setShowBadge(false)
-        manager.createNotificationChannel(channel)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        manager.deleteNotificationChannel(clipboardChannelIdLegacy)
+        if (manager.getNotificationChannel(clipboardChannelId) == null) {
+            val channel = NotificationChannel(clipboardChannelId, channelName, NotificationManager.IMPORTANCE_HIGH)
+            channel.setSound(null, null)
+            channel.enableVibration(true)
+            channel.setShowBadge(false)
+            manager.createNotificationChannel(channel)
+        }
     }
     val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         Notification.Builder(context, clipboardChannelId)
     } else {
         @Suppress("DEPRECATION")
-        Notification.Builder(context).setPriority(Notification.PRIORITY_HIGH).setSound(null)
+        Notification.Builder(context)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setSound(null)
+            .setDefaults(Notification.DEFAULT_VIBRATE)
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         builder.setTimeoutAfter(clipboardTimeoutMs)
