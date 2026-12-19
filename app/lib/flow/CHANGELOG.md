@@ -1,3 +1,10 @@
+## 1.19.2 flow-5 (2026-12-19)
+
+- feat: the receive-tab logo glows on hover and spins faster while the server restarts
+- feat: restarting the server from the receive-tab logo shows whether it succeeded
+- fix(android): a flow action opens after a background quick save, or a notification runs it when Android blocks the launch
+- fix(android): the background listening notification no longer plays a sound
+
 ## 1.19.2 flow-4 (2026-12-19)
 
 - fix(windows): LocalFlow no longer stretches the window on open

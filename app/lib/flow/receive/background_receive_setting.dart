@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/flow/favorites/flow_labels.dart';
 import 'package:localsend_app/flow/receive/background_receive.dart';
+import 'package:localsend_app/flow/receive/flow_action_overlay.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -87,6 +88,9 @@ class _BackgroundReceiveSettingState extends State<BackgroundReceiveSetting> {
   Future<void> _onChanged(bool enabled) async {
     setState(() => _enabled = enabled);
     await setBackgroundReceiveEnabled(enabled);
+    if (enabled) {
+      await ensureFlowActionOverlay();
+    }
   }
 }
 

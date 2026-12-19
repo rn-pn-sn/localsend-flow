@@ -5,6 +5,9 @@
     <!-- [FLOW] Vibration for the clipboard notice. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- [FLOW] Lets a flow action open while LocalFlow is in the background. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 

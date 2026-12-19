@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/flow/favorites/flow_action_icon_cache.dart';
 import 'package:localsend_app/flow/favorites/flow_labels.dart';
 import 'package:localsend_app/flow/receive/flow_action_open.dart';
+import 'package:localsend_app/flow/receive/flow_action_overlay.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:logging/logging.dart';
 
@@ -27,6 +28,7 @@ Future<String?> pickFlowAction(BuildContext context) async {
       return null;
     }
     await cacheFlowActionIcon(app.packageName, label: app.label);
+    await ensureFlowActionOverlay();
     return app.packageName;
   }
   if (!checkPlatformIsDesktop()) {

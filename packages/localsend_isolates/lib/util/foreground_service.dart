@@ -11,7 +11,9 @@ const _channelId = 'localsend_foreground_service';
 
 /// Separate from [_channelId]. That channel was already created at low importance, which Android
 /// will not change, and the listening notice has to peek when the app loses focus.
-const _listenChannelId = 'flow_background_active';
+/// The first listen channel played a sound. Android will not mute a channel that already exists,
+/// so this id is new and the old one is deleted on startup.
+const _listenChannelId = 'flow_background_active_v2';
 
 const _serviceId = 1;
 
@@ -308,7 +310,7 @@ class ForegroundService {
         priority: headsUp ? NotificationPriority.HIGH : NotificationPriority.LOW,
         // A fresh start still peeks. Later progress updates on the same notice stay quiet.
         onlyAlertOnce: true,
-        playSound: headsUp,
+        playSound: false,
       ),
       iosNotificationOptions: const IOSNotificationOptions(
         showNotification: false,

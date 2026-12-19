@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:localsend_app/flow/brand/flow_app_name.dart';
+import 'package:localsend_app/flow/favorites/flow_labels.dart';
 import 'package:localsend_app/flow/receive/flow_action_open_windows.dart' deferred as flow_action_windows;
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:logging/logging.dart';
@@ -21,7 +23,14 @@ bool get flowActionSupported {
 Future<bool> openFlowAction(String action, [List<String> files = const []]) async {
   try {
     if (checkPlatform([TargetPlatform.android])) {
-      return await flowActionAndroidChannel.invokeMethod<bool>('launchApp', {'package': action, 'files': files}) ?? false;
+      final launched = await flowActionAndroidChannel.invokeMethod<bool>('launchApp', {
+        'package': action,
+        'files': files,
+        'deferredChannel': flowLabels.backgroundReceive,
+        'deferredTitle': flowAppName,
+        'deferredBody': flowLabels.actionTapToRun,
+      });
+      return launched ?? false;
     }
     if (checkPlatform([TargetPlatform.macOS])) {
       return await flowActionMacChannel.invokeMethod<bool>('openFlowAction', {'path': action, 'files': files}) ?? false;

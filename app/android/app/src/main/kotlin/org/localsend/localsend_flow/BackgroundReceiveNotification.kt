@@ -14,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 
 private const val alertChannelId = "flow_background_receive"
 private const val alertNotificationId = 2101
+private const val listenChannelIdLegacy = "flow_background_active"
 private const val clipboardChannelId = "flow_clipboard_notice_v2"
 private const val clipboardChannelIdLegacy = "flow_clipboard_notice"
 private const val clipboardNotificationId = 2102
@@ -65,6 +66,14 @@ fun showClipboardNotice(context: Context, channelName: String, text: String) {
     val dismiss = Runnable { manager.cancel(clipboardNotificationId) }
     clipboardDismiss = dismiss
     clipboardHandler.postDelayed(dismiss, clipboardTimeoutMs)
+}
+
+/// The first listening channel played a sound. Android keeps that setting, so the channel is removed
+/// and the service posts on a later id that stays silent.
+fun dropNoisyBackgroundListenChannel(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        context.getSystemService(NotificationManager::class.java)?.deleteNotificationChannel(listenChannelIdLegacy)
+    }
 }
 
 /// A high-importance notification. Tapping it brings the existing activity forward.

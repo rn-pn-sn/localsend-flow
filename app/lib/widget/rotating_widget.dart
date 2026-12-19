@@ -47,6 +47,8 @@ class RotatingWidgetState extends State<RotatingWidget> {
   @override
   void didUpdateWidget(RotatingWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // [FLOW] Receive-tab restart changes the spin period.
+    _updateAnglePerTick();
     _loop();
   }
 

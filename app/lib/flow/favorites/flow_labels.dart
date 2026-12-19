@@ -21,6 +21,7 @@ class FlowLabels {
     required this.action,
     required this.clearAction,
     required this.actionFailed,
+    required this.actionTapToRun,
     required this.passReceivedFile,
     required this.rejectDuplicates,
     required String duplicateBlocked,
@@ -36,6 +37,8 @@ class FlowLabels {
     required this.autoAcceptMessages,
     required this.autoAcceptMessagesDescription,
     required String clipboardPasted,
+    required this.serverRestarted,
+    required this.serverRestartFailed,
   }) : _duplicateBlocked = duplicateBlocked,
        _backgroundIncoming = backgroundIncoming,
        _backgroundReceived = backgroundReceived,
@@ -60,6 +63,7 @@ class FlowLabels {
   final String action;
   final String clearAction;
   final String actionFailed;
+  final String actionTapToRun;
   final String passReceivedFile;
   final String rejectDuplicates;
   final String backgroundReceive;
@@ -69,6 +73,8 @@ class FlowLabels {
   final String backgroundOpenHint;
   final String autoAcceptMessages;
   final String autoAcceptMessagesDescription;
+  final String serverRestarted;
+  final String serverRestartFailed;
   final String _duplicateBlocked;
   final String _backgroundIncoming;
   final String _backgroundReceived;
@@ -109,6 +115,7 @@ const flowLabelsEn = FlowLabels(
   action: 'Action',
   clearAction: 'Clear action',
   actionFailed: 'Could not run the action',
+  actionTapToRun: 'Tap to run the action',
   passReceivedFile: 'Pass the received file',
   rejectDuplicates: 'Reject duplicates',
   duplicateBlocked: '"{name}" is already in this flow\'s folder. The transfer was rejected.',
@@ -124,6 +131,8 @@ const flowLabelsEn = FlowLabels(
   autoAcceptMessages: 'Automatically accept messages',
   autoAcceptMessagesDescription: 'Short text from this device is copied to the clipboard, without opening the receive screen.',
   clipboardPasted: '{alias} pasted the clipboard',
+  serverRestarted: 'Server restarted',
+  serverRestartFailed: 'Could not restart the server',
 );
 
 class _Partial {
@@ -146,6 +155,7 @@ class _Partial {
     this.rejectDuplicates,
     this.duplicateBlocked,
     this.actionFailed,
+    this.actionTapToRun,
     this.backgroundReceive,
     this.backgroundReceiveDescription,
     this.backgroundListening,
@@ -158,6 +168,8 @@ class _Partial {
     this.autoAcceptMessages,
     this.autoAcceptMessagesDescription,
     this.clipboardPasted,
+    this.serverRestarted,
+    this.serverRestartFailed,
   });
 
   final String? title;
@@ -178,6 +190,7 @@ class _Partial {
   final String? rejectDuplicates;
   final String? duplicateBlocked;
   final String? actionFailed;
+  final String? actionTapToRun;
   final String? backgroundReceive;
   final String? backgroundReceiveDescription;
   final String? backgroundListening;
@@ -190,6 +203,8 @@ class _Partial {
   final String? autoAcceptMessages;
   final String? autoAcceptMessagesDescription;
   final String? clipboardPasted;
+  final String? serverRestarted;
+  final String? serverRestartFailed;
 }
 
 FlowLabels _merge(_Partial partial) {
@@ -211,6 +226,7 @@ FlowLabels _merge(_Partial partial) {
     action: flowLabelsEn.action,
     clearAction: flowLabelsEn.clearAction,
     actionFailed: partial.actionFailed ?? flowLabelsEn.actionFailed,
+    actionTapToRun: partial.actionTapToRun ?? flowLabelsEn.actionTapToRun,
     passReceivedFile: partial.passReceivedFile ?? flowLabelsEn.passReceivedFile,
     rejectDuplicates: partial.rejectDuplicates ?? flowLabelsEn.rejectDuplicates,
     duplicateBlocked: partial.duplicateBlocked ?? flowLabelsEn._duplicateBlocked,
@@ -226,6 +242,8 @@ FlowLabels _merge(_Partial partial) {
     autoAcceptMessages: partial.autoAcceptMessages ?? flowLabelsEn.autoAcceptMessages,
     autoAcceptMessagesDescription: partial.autoAcceptMessagesDescription ?? flowLabelsEn.autoAcceptMessagesDescription,
     clipboardPasted: partial.clipboardPasted ?? flowLabelsEn._clipboardPasted,
+    serverRestarted: partial.serverRestarted ?? flowLabelsEn.serverRestarted,
+    serverRestartFailed: partial.serverRestartFailed ?? flowLabelsEn.serverRestartFailed,
   );
 }
 
@@ -1269,9 +1287,12 @@ final _labels = <AppLocale, FlowLabels>{
       backgroundTransferFailed: 'Не удалось получить {name}',
       backgroundFiles: 'Файлов: {count}',
       actionFailed: 'Не удалось выполнить действие',
+      actionTapToRun: 'Нажмите, чтобы выполнить действие',
       autoAcceptMessages: 'Автоматически принимать сообщения',
       autoAcceptMessagesDescription: 'Короткий текст с этого устройства копируется в буфер обмена, без окна приёма',
       clipboardPasted: '{alias} вставило буфер обмена',
+      serverRestarted: 'Сервер перезапущен',
+      serverRestartFailed: 'Не удалось перезапустить сервер',
     ),
   ),
   AppLocale.si: _merge(
